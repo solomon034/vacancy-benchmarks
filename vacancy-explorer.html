@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How long do vacancies last? · Samuel Vanegas</title>
+<style>
+:root{--paper:#f6f4ed;--card:#fffdf7;--ink:#172d2a;--sub:#465b54;--teal:#22665a;--amber:#87540e;--pale:#e8efe8;--line:#c5cbbf;--deep:#133a35;--spine:1.5px;color:var(--ink);background:var(--paper);font-family:"Source Sans 3","Segoe UI",Arial,sans-serif;font-size:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0}main,nav,.foot{width:min(100% - 48px,1120px);margin:auto}header{border-bottom:1px solid var(--line)}
+nav{min-height:64px;display:flex;align-items:center;gap:1.2rem;justify-content:space-between}
+.brand{font:normal 1.5rem/1.15 Georgia,serif;letter-spacing:-.04em}
+.navright{display:flex;align-items:center}.navright>*+*{margin-left:1.5rem}a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:4px}nav a{color:var(--ink);font-size:.9rem}
+.draft{border-left:1px solid var(--line);padding-left:1.3rem;color:var(--sub);font-size:.78rem}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:normal}
+.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(1.6rem,5vw,5rem);align-items:center;padding:clamp(2.4rem,5.8vw,4.8rem) 0 clamp(2rem,4.8vw,3.8rem)}
+h1{max-width:9.8em;font-size:clamp(3.35rem,6.5vw,5.7rem);line-height:.93;letter-spacing:-.065em}
+.lead{margin-top:1.3rem;max-width:31em;line-height:1.52;font-size:clamp(1rem,1.8vw,1.14rem);color:var(--sub)}
+.snapshot{color:#f9f6e9;background:var(--deep);padding:clamp(1.15rem,2.4vw,1.8rem);border-radius:4px}
+.cap{font-size:.73rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:inherit}.snapline{border-bottom:1px solid #506e64;padding-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}.snapdate{font-size:.83rem;color:#cbdcd2}
+.cards{display:grid;grid-template-columns:1fr 1fr;margin-top:1.1rem}.metric{min-width:0}.metric+.metric{border-left:1px solid #506e64;padding-left:1.15rem}.metric:first-child{padding-right:.75rem}
+.metric span{display:block}.metric .num{font:normal clamp(3.4rem,6vw,5.3rem)/.99 Georgia,serif;letter-spacing:-.06em;margin:.25rem 0 .75rem;font-variant-numeric:lining-nums tabular-nums;color:#f5f0cf}
+.num small{font:normal 1.05rem/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:0;margin-left:.34rem}.mlabel{line-height:1.35;max-width:15em;font-size:.96rem}.denom{font-size:.81rem;margin-top:.45rem;color:#c1d2c8}
+.panel{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--deep);padding:clamp(1rem,2.6vw,2rem);border-radius:2px}
+.charthead{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem}
+h2{font-size:clamp(1.77rem,3.4vw,2.6rem);line-height:1.1;letter-spacing:-.045em}.charthead p{font-size:.92rem;margin-top:.45rem;color:var(--sub);line-height:1.4}
+.controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.controls strong{font-size:.79rem;color:var(--sub)}.toggles{display:flex;border:1px solid #789287;border-radius:4px;background:var(--card);padding:2px}
+button{font:inherit;cursor:pointer}.toggles button{min-height:34px;padding:.42rem .85rem;font-size:.81rem;font-weight:600;border:0;border-radius:2px;background:transparent;color:var(--ink)}.toggles button[aria-pressed=true]{background:var(--deep);color:white}
+a:focus-visible,button:focus-visible{outline:3px solid #b57b1e;outline-offset:3px}
+.legend{display:flex;gap:.6rem 1.25rem;flex-wrap:wrap;margin:.1rem 0 1.1rem;font-size:.79rem;color:var(--sub)}.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.swatch{width:17px;height:6px;display:inline-block;background:var(--teal);border-radius:2px}.swatch.o{background:repeating-linear-gradient(135deg,#855820 0px,#855820 3px,#e3ba72 3px,#e3ba72 5px)}.swatch.c{height:13px;width:0;border-left:2px dashed #703d17;background:transparent}
+.axis,.row{display:grid;grid-template-columns:3rem minmax(0,1fr) 10.5rem;gap:.7rem;align-items:center}.axis{font-size:.75rem;font-weight:650;color:var(--sub);border-bottom:1px solid #bfc9be}.axis b{font-weight:650}.axis .track{height:29px}
+.row{border-bottom:1px solid #dce1d7;min-height:35px}.row.key{background:#eef3eb}.row .id{font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums;padding-left:.2rem}
+.track{position:relative;min-width:0;align-self:stretch}.tick,.cut,.startbar{position:absolute}.tick{top:0;bottom:0;border-left:1px solid #d1d9ce;width:0}.month{position:absolute;top:4px}.cut{top:0;bottom:0;border-left:2px dashed #81522a;z-index:1}
+.startbar{background:var(--teal);height:7px;border-radius:2px;top:50%;transform:translateY(-50%);min-width:3px;z-index:2}.startbar.open{background:repeating-linear-gradient(135deg,#855820 0px,#855820 3px,#e3ba72 3px,#e3ba72 5px)}.startbar.zero{width:9px!important;height:9px;border-radius:50%;margin-left:-4px}.future{position:absolute;top:50%;transform:translate(-50%,-50%);width:8px;height:8px;border:1.5px solid #718277;background:var(--card);border-radius:50%}
+.row .result,.axis .end{text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:1em}.row .result{font-size:.79rem;color:var(--sub);white-space:nowrap}.row .days{display:inline-block;min-width:3.8em;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.footnote{color:var(--sub);font-size:.83rem;margin-top:1rem;line-height:1.5}.explain{padding:clamp(2.1rem,5vw,3.8rem) 0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,5vw,4rem)}h3{font-size:clamp(1.55rem,2.4vw,2rem);line-height:1.14;letter-spacing:-.03em}.explain p,.source p{line-height:1.65;font-size:.99rem;color:var(--sub);margin-top:.75rem}
+.source{border-top:1px solid var(--line);padding:1.8rem 0 2.6rem}.source .prose{max-width:48rem}.foot{padding:1.05rem 0 1.6rem;border-top:1px solid var(--line);font-size:.8rem;color:var(--sub)}
+.sr{clip-path:inset(50%);height:1px;overflow:hidden;position:absolute;white-space:nowrap;width:1px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;gap:1.5rem}.snapshot{max-width:none}.explain{grid-template-columns:1fr}.axis,.row{grid-template-columns:2.35rem minmax(0,1fr) 7.3rem;gap:.4rem}.row .result{gap:.35rem}.row .days{min-width:3em}.charthead{align-items:flex-start}.draft{padding-left:.75rem}.navright>*+*{margin-left:.95rem}}
+@media(max-width:460px){main,nav,.foot{width:calc(100% - 28px)}.panel{padding:.85rem}.draft{display:none}.brand{font-size:1.3rem}.hero{padding-top:2.1rem}.axis,.row{grid-template-columns:2rem minmax(0,1fr) 5.2rem;gap:.2rem}.row .result{flex-direction:column;align-items:flex-end;gap:0;line-height:1.24;font-size:.68rem}.row .days{min-width:0;font-size:.79rem}.axis{font-size:.68rem}.month{font-size:.67rem}.month:last-child{transform:translateX(-28%)}.charthead{gap:.8rem}.snapline{flex-wrap:wrap}.legend{font-size:.72rem}.explain{gap:1.55rem}.toggles button{min-height:40px}.metric+.metric{padding-left:.75rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head><body>
+<header><nav aria-label="Case study"><span class="brand">Samuel Vanegas</span><div class="navright"><a href="#timeline">Timeline</a><a href="#method">Method</a><span class="draft">Fictional data · 2025</span></div></nav></header>
+<main>
+<section class="hero" aria-labelledby="title"><div><h1 id="title">How long do vacancies last?</h1><p class="lead">If I count only the vacancies that ended, the longest open period can disappear from the answer. I used one fictional dataset to see what changes when those open periods count too.</p></div>
+<div class="snapshot"><div class="snapline"><span class="cap">Median vacancy time</span><time class="snapdate" id="snap-date" datetime="2025-09-30">September 30, 2025</time></div>
+<div class="cards"><div class="metric"><span class="num"><b id="cm" style="font-weight:normal">10</b><small>days</small></span><span class="mlabel">Completed duration</span><span id="cc" class="denom">6 completed periods</span></div>
+<div class="metric"><span class="num"><b id="am" style="font-weight:normal">12</b><small>days</small></span><span class="mlabel">Days observed</span><span id="ac" class="denom">9 started periods</span></div></div></div></section>
+<section id="timeline" class="panel" aria-labelledby="timeline-title"><div class="charthead"><div><h2 id="timeline-title">Vacancies across the calendar</h2><p>Each row is one period. Move the cutoff to see which days count.</p></div><div class="controls" role="group" aria-label="Snapshot date in 2025"><strong>As of</strong><div class="toggles"><button type="button" aria-pressed="true" data-date="2025-09-30">Sep 30</button><button type="button" aria-pressed="false" data-date="2025-10-07">Oct 7</button></div></div></div>
+<div class="legend"><span><i class="swatch" aria-hidden="true"></i>Completed</span><span><i class="swatch o" aria-hidden="true"></i>Open</span><span><i class="swatch c" aria-hidden="true"></i>Cutoff</span></div>
+<div id="periods"></div><noscript><p>At the September 30 cutoff, six periods had ended, three were still open and one hadn’t started. The open periods had been observed for 5, 29 and 81 days. Enable JavaScript to explore the timeline or change the date.</p></noscript>
+<p id="status" class="sr" role="status" aria-live="polite" aria-atomic="true"></p>
+<p class="footnote">The length of a bar shows elapsed calendar days. A filled dot marks a same-day close. A hollow dot marks a period that starts after the selected cutoff.</p></section>
+
+<section id="method" class="explain" aria-label="Understanding the snapshot"><div><h3>Follow one record: V08</h3><p id="trace">V08 opened September 1 and closed October 7. By September 30, it had been open for 29 days. It contributes 29 to days observed. Its final duration belongs in a later report.</p></div>
+<div><h3>Which number would I use?</h3><p id="explain">For completed vacancies, I’d use 10 days. For time observed across all vacancies that had started, I’d use 12 days. That second median includes open periods at their age on the cutoff date. It can’t predict their closing dates.</p><p id="arithmetic">The middle two completed durations are 8 and 12 days. Their average is 10. Across the nine started periods, the middle observation is 12 days.</p></div></section>
+
+<section class="source"><div class="prose"><h3>Where the question came from</h3><p>This example uses fictional records to demonstrate a measurement problem I encountered while preparing benchmarks at work.</p><p>In the original assignment, I investigated which records could answer the questions, looked up missing dates and documented what each measure meant. AI helped prepare the fictional data, workbook and checks for this demonstration. The workbook lets you trace each result back to the dates.</p></div></section>
+</main>
+<script>
+'use strict';
+const data = [
+['V01','2025-08-14','2025-08-14'],['V02','2025-09-05','2025-09-07'],['V03','2025-09-12','2025-09-20'],['V04','2025-08-18','2025-08-30'],['V05','2025-08-26','2025-09-15'],['V06','2025-09-06','2025-09-30'],['V07','2025-07-11',''],['V08','2025-09-01','2025-10-07'],['V09','2025-09-25',''],['V10','2025-10-02','']];
+const day = value => Date.parse(value + 'T00:00:00Z') / 86400000;
+const startScale = day('2025-07-01');
+const scale = day('2025-10-14') - startScale;
+const months = [['2025-07-01','Jul'],['2025-08-01','Aug'],['2025-09-01','Sep'],['2025-10-01','Oct']];
+const pct = date => 100*(day(date)-startScale)/scale;
+const dates = {'2025-09-30':'September 30','2025-10-07':'October 7'};
+const el = id => document.getElementById(id);
+const median = values => {const s=values.slice().sort((a,b)=>a-b); const mid=Math.floor(s.length/2); return s.length%2?s[mid]:(s[mid-1]+s[mid])/2;};
+function update(cutoff) {
+  const short=dates[cutoff], full=short+', 2025',completed=[],observed=[];
+  const grid=months.map(([date])=>'<i class="tick" style="left:'+pct(date)+'%"></i>').join('')+'<i class="cut" style="left:'+pct(cutoff)+'%"></i>';
+  let rows='<div class="axis" aria-hidden="true"><b>Period</b><div class="track">'+months.map(([date,name])=>'<b class="month" style="left:'+pct(date)+'%">'+name+'</b>').join('')+'</div><b class="end">Status · days</b></div>';
+  for(const [id,start,end] of data){
+    const future=start>cutoff,done=Boolean(end && end<=cutoff),stop=done?end:cutoff;
+    const age=future?null:day(stop)-day(start);
+    if(!future) observed.push(age);
+    if(done) completed.push(age);
+    const state=future?'Not started':done?'Completed':'Open';
+    const bar=future?'<i class="future" style="left:'+pct(start)+'%"></i>':'<i class="startbar '+(done?'':'open')+(age===0?' zero':'')+'" style="left:'+pct(start)+'%;width:'+(100*age/scale)+'%"></i>';
+    rows+='<div class="row'+(id==='V08'?' key':'')+'"><span class="id">'+id+'</span><div class="track" aria-hidden="true">'+grid+bar+'</div><span class="result"><span>'+state+'</span><span class="days">'+(age===null?'—':age+' d')+'</span></span><span class="sr">Start '+start+(end?', end '+end:', no recorded end')+'.</span></div>';
+  }
+  el('periods').innerHTML=rows;
+  const cm=median(completed), am=median(observed);
+  el('cm').textContent=cm; el('am').textContent=am;
+  el('cc').textContent=completed.length+' completed periods';el('ac').textContent=observed.length+' started periods';
+  el('snap-date').textContent=full;el('snap-date').dateTime=cutoff;
+  const sept=cutoff==='2025-09-30';
+  el('trace').textContent=sept?'V08 opened September 1 and closed October 7. By September 30, it had been open for 29 days. It contributes 29 to days observed. Its final duration belongs in a later report.':'V08 opened September 1 and closed on this cutoff, October 7. Its completed duration is 36 days. It contributes 36 to both measures.';
+  el('explain').textContent=sept?'For completed vacancies, I’d use 10 days. For time observed across all vacancies that had started, I’d use 12 days. That second median includes open periods at their age on the cutoff date. It can’t predict their closing dates.':'Both medians are 12 days on October 7, even though they describe different groups. One uses seven completed periods. The other includes all ten, and three are still open. Their eventual closing dates are unknown.';
+  el('arithmetic').textContent=sept?'The middle two completed durations are 8 and 12 days. Their average is 10. Across the nine started periods, the middle observation is 12 days.':'The middle value in the seven completed durations is 12 days. Across the ten started periods, the fifth and sixth observations are both 12 days.';
+  document.querySelectorAll('button[data-date]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.date===cutoff)));
+  el('status').textContent=full+': '+completed.length+' completed periods, median '+cm+' days. '+observed.length+' started periods, median '+am+' days observed.';
+}
+document.querySelectorAll('button[data-date]').forEach(button=>button.addEventListener('click',()=>update(button.dataset.date)));
+update('2025-09-30');
+</script></body></html>
