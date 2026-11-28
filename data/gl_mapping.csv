@@ -1,0 +1,5 @@
+gl_code,include_as_ancillary,is_billback
+G00,no,no
+G10,yes,no
+G11,yes,no
+G20,yes,yes

@@ -1,0 +1,542 @@
+{
+  "period_start": "2026-03-01",
+  "cutoff": "2026-05-31",
+  "metrics": [
+    {
+      "id": "M01",
+      "question": "Days without revenue, all turns",
+      "value": 19,
+      "unit": "days",
+      "current": "19 days",
+      "comparison": "21.5 days",
+      "coverage": "7 of 7 turns",
+      "interpretation": "Documented revenue date where available, otherwise lease-start proxy. Includes elapsed open turns.",
+      "eligible": 7,
+      "denominator": 7,
+      "p25": 16.0
+    },
+    {
+      "id": "M02",
+      "question": "Days without revenue, leased turns",
+      "value": 19.0,
+      "unit": "days",
+      "current": "19 days",
+      "comparison": "18 days",
+      "coverage": "4 of 7 turns",
+      "interpretation": "Move-out to next lease start for that unit and turn. A lease start can differ from revenue start.",
+      "eligible": 4,
+      "denominator": 7,
+      "p25": 17.0
+    },
+    {
+      "id": "M03",
+      "question": "Speed to listing",
+      "value": 3,
+      "unit": "days",
+      "current": "3 days",
+      "comparison": "4 days",
+      "coverage": "5 of 7 turns",
+      "interpretation": "Same first-post rule as the example comparison; limited to observed first posts. Negative days mean pre-listing.",
+      "eligible": 5,
+      "denominator": 7,
+      "p25": 3
+    },
+    {
+      "id": "M04",
+      "question": "Days on market",
+      "value": 15,
+      "unit": "days",
+      "current": "15 days",
+      "comparison": "18 days",
+      "coverage": "3 of 4 leased turns",
+      "interpretation": "First website post to lease start. Comparison depends on the endpoint and posting coverage.",
+      "eligible": 3,
+      "denominator": 4,
+      "p25": 14.5
+    },
+    {
+      "id": "M05",
+      "question": "Rent-ready to revenue",
+      "value": 13.5,
+      "unit": "days",
+      "current": "13.5 days",
+      "comparison": "Withheld",
+      "coverage": "4 of 4 leased turns",
+      "interpretation": "Definition to resolve: assumes rent-ready-yes to documented revenue, otherwise lease start. Available-on is an alternative.",
+      "eligible": 4,
+      "denominator": 4,
+      "p25": 12.0
+    },
+    {
+      "id": "M06",
+      "question": "Speed to first applicant selection",
+      "value": 9,
+      "unit": "days",
+      "current": "9 days",
+      "comparison": "9 days",
+      "coverage": "5 of 7 turns",
+      "interpretation": "Listing-cycle start to earliest approved application. Ambiguous cycles are set aside.",
+      "eligible": 5,
+      "denominator": 7,
+      "p25": 9
+    },
+    {
+      "id": "M07",
+      "question": "Speed to lease sent",
+      "value": 2.0,
+      "unit": "days",
+      "current": "2 days",
+      "comparison": "Withheld",
+      "coverage": "4 of 4 leased turns",
+      "interpretation": "Approval to signing for the signing application. No sent event; the requested interval remains unknown.",
+      "eligible": 4,
+      "denominator": 4,
+      "p25": 2.0
+    },
+    {
+      "id": "M08",
+      "question": "Speed to lease executed",
+      "value": 6.5,
+      "unit": "days",
+      "current": "6.5 days",
+      "comparison": "Withheld",
+      "coverage": "4 of 4 leased turns",
+      "interpretation": "Signed to lease start. Final execution timestamp unavailable; the intended interval remains unknown.",
+      "eligible": 4,
+      "denominator": 4,
+      "p25": 5.0
+    },
+    {
+      "id": "M09",
+      "question": "Occupancy rate",
+      "value": 57.1,
+      "unit": "%",
+      "current": "57.1%",
+      "comparison": "80%",
+      "coverage": "4 of 7 in-scope units",
+      "interpretation": "Same snapshot and rentable-unit definition as the fictional comparison; offline unit excluded.",
+      "eligible": 4,
+      "denominator": 7,
+      "p25": null
+    },
+    {
+      "id": "M10",
+      "question": "Showings per signed lease",
+      "value": 2.0,
+      "unit": "showings/lease",
+      "current": "2 showings/lease",
+      "comparison": "2.5 showings/lease",
+      "coverage": "6 matched showings / 3 matched signed leases",
+      "interpretation": "Counts completed showings on the signing applications. Unmatched and unsigned applications are reported separately.",
+      "eligible": 6,
+      "denominator": 3,
+      "p25": null
+    },
+    {
+      "id": "M11",
+      "question": "Ancillary charges per lease",
+      "value": 112.5,
+      "unit": "USD/lease",
+      "current": "$112.50 / $75.00",
+      "comparison": "$100 / $70",
+      "coverage": "9 charge entries / 4 executed leases",
+      "interpretation": "Posted charges with / without billbacks. Actual payment receipts and execution dates are unavailable.",
+      "eligible": 9,
+      "denominator": 4,
+      "p25": null
+    }
+  ],
+  "intervals": [
+    {
+      "turn_id": "T001",
+      "unit_id": "U001",
+      "lease_id": "K001",
+      "listing_id": "L001",
+      "endpoint_source": "documented revenue",
+      "all_days": 22,
+      "leased_days": 20,
+      "listing_days": 3,
+      "market_days": 17,
+      "ready_yes_days": 17,
+      "available_on_days": 18,
+      "selection_days": 8,
+      "approval_to_sign_days": 2,
+      "signed_to_start_days": 7
+    },
+    {
+      "turn_id": "T002",
+      "unit_id": "U002",
+      "lease_id": "K002",
+      "listing_id": "L002",
+      "endpoint_source": "lease-start proxy",
+      "all_days": 14,
+      "leased_days": 14,
+      "listing_days": -1,
+      "market_days": 15,
+      "ready_yes_days": 9,
+      "available_on_days": 12,
+      "selection_days": 10,
+      "approval_to_sign_days": 4,
+      "signed_to_start_days": 2
+    },
+    {
+      "turn_id": "T003",
+      "unit_id": "U003",
+      "lease_id": "K003",
+      "listing_id": "L003",
+      "endpoint_source": "documented revenue",
+      "all_days": 22,
+      "leased_days": 21,
+      "listing_days": null,
+      "market_days": null,
+      "ready_yes_days": 13,
+      "available_on_days": 16,
+      "selection_days": 9,
+      "approval_to_sign_days": 2,
+      "signed_to_start_days": 8
+    },
+    {
+      "turn_id": "T004",
+      "unit_id": "U001",
+      "lease_id": "K004",
+      "listing_id": "L004",
+      "endpoint_source": "lease-start proxy",
+      "all_days": 18,
+      "leased_days": 18,
+      "listing_days": 4,
+      "market_days": 14,
+      "ready_yes_days": 14,
+      "available_on_days": 13,
+      "selection_days": 9,
+      "approval_to_sign_days": 2,
+      "signed_to_start_days": 6
+    },
+    {
+      "turn_id": "T005",
+      "unit_id": "U004",
+      "lease_id": null,
+      "listing_id": "L005",
+      "endpoint_source": "open at cutoff",
+      "all_days": 19,
+      "leased_days": null,
+      "listing_days": 5,
+      "market_days": null,
+      "ready_yes_days": null,
+      "available_on_days": null,
+      "selection_days": 11,
+      "approval_to_sign_days": null,
+      "signed_to_start_days": null
+    },
+    {
+      "turn_id": "T006",
+      "unit_id": "U005",
+      "lease_id": null,
+      "listing_id": "L006",
+      "endpoint_source": "open at cutoff",
+      "all_days": 7,
+      "leased_days": null,
+      "listing_days": null,
+      "market_days": null,
+      "ready_yes_days": null,
+      "available_on_days": null,
+      "selection_days": null,
+      "approval_to_sign_days": null,
+      "signed_to_start_days": null
+    },
+    {
+      "turn_id": "T007",
+      "unit_id": "U003",
+      "lease_id": null,
+      "listing_id": "L007",
+      "endpoint_source": "open at cutoff",
+      "all_days": 30,
+      "leased_days": null,
+      "listing_days": 3,
+      "market_days": null,
+      "ready_yes_days": null,
+      "available_on_days": null,
+      "selection_days": null,
+      "approval_to_sign_days": null,
+      "signed_to_start_days": null
+    }
+  ],
+  "traces": {
+    "recover_event": {
+      "turn_id": "T001",
+      "unit_id": "U001",
+      "listing_id": "L001",
+      "move_out": "2026-03-01",
+      "first_publish": {
+        "event_id": "E001",
+        "listing_id": "L001",
+        "event_type": "publish",
+        "event_at": "2026-03-04T09:00:00Z"
+      },
+      "repost": {
+        "event_id": "E003",
+        "listing_id": "L001",
+        "event_type": "repost",
+        "event_at": "2026-03-07T10:00:00Z"
+      },
+      "first_post_days": 3,
+      "repost_days": 6,
+      "post_to_start_days": 17
+    },
+    "choose_proxy": {
+      "lease_id": "K002",
+      "application_id": "APP001",
+      "approved_at": "2026-04-03T14:00:00Z",
+      "signed_at": "2026-04-07T15:30:00Z",
+      "approval_to_sign_days": 4,
+      "sent_at": null,
+      "direct_days": null,
+      "hypothetical_sent_date": "2026-04-04",
+      "hypothetical_direct_days": 1
+    },
+    "connect_reports": {
+      "lease_id": "K001",
+      "application_id": "APP002",
+      "showing_ids": [
+        "S001",
+        "S002"
+      ],
+      "matched_showings": 6,
+      "distinct_matched_leases": 3,
+      "all_signed_leases": 4,
+      "repeated_showing_ids": [
+        "S002"
+      ],
+      "unmatched_leases": [
+        "K004"
+      ],
+      "unmatched": [
+        {
+          "showing_id": "S007",
+          "application_id": "APP005",
+          "lease_id": null,
+          "outcome": "no_signed_lease"
+        },
+        {
+          "showing_id": "S008",
+          "application_id": "APP999",
+          "lease_id": null,
+          "outcome": "unmatched_application"
+        },
+        {
+          "showing_id": "S010",
+          "application_id": "",
+          "lease_id": null,
+          "outcome": "missing_application_id"
+        }
+      ]
+    }
+  },
+  "alternatives": {
+    "available_on_days": 14.5,
+    "available_on_p25": 12.75,
+    "ancillary_excluding_billbacks": 75.0,
+    "direct_sent_intervals": 0,
+    "direct_execution_intervals": 0
+  },
+  "charges": {
+    "ancillary": 300.0,
+    "billbacks": 150.0,
+    "with_billbacks": 450.0,
+    "executed_lease_ids": [
+      "K001",
+      "K002",
+      "K003",
+      "K004"
+    ]
+  },
+  "listing_matches": [
+    {
+      "listing_id": "L001",
+      "candidate_turns": [
+        "T001"
+      ]
+    },
+    {
+      "listing_id": "L002",
+      "candidate_turns": [
+        "T002"
+      ]
+    },
+    {
+      "listing_id": "L003",
+      "candidate_turns": [
+        "T003"
+      ]
+    },
+    {
+      "listing_id": "L004",
+      "candidate_turns": [
+        "T004"
+      ]
+    },
+    {
+      "listing_id": "L005",
+      "candidate_turns": [
+        "T005"
+      ]
+    },
+    {
+      "listing_id": "L006",
+      "candidate_turns": [
+        "T006"
+      ]
+    },
+    {
+      "listing_id": "L007",
+      "candidate_turns": [
+        "T007"
+      ]
+    },
+    {
+      "listing_id": "L008",
+      "candidate_turns": [
+        "T003",
+        "T007"
+      ]
+    }
+  ],
+  "showing_matches": [
+    {
+      "showing_id": "S001",
+      "application_id": "APP002",
+      "lease_id": "K001",
+      "outcome": "matched"
+    },
+    {
+      "showing_id": "S002",
+      "application_id": "APP002",
+      "lease_id": "K001",
+      "outcome": "matched"
+    },
+    {
+      "showing_id": "S003",
+      "application_id": "APP001",
+      "lease_id": "K002",
+      "outcome": "matched"
+    },
+    {
+      "showing_id": "S004",
+      "application_id": "APP003",
+      "lease_id": "K003",
+      "outcome": "matched"
+    },
+    {
+      "showing_id": "S005",
+      "application_id": "APP003",
+      "lease_id": "K003",
+      "outcome": "matched"
+    },
+    {
+      "showing_id": "S006",
+      "application_id": "APP003",
+      "lease_id": "K003",
+      "outcome": "matched"
+    },
+    {
+      "showing_id": "S007",
+      "application_id": "APP005",
+      "lease_id": null,
+      "outcome": "no_signed_lease"
+    },
+    {
+      "showing_id": "S008",
+      "application_id": "APP999",
+      "lease_id": null,
+      "outcome": "unmatched_application"
+    },
+    {
+      "showing_id": "S009",
+      "application_id": "APP004",
+      "lease_id": null,
+      "outcome": "not_completed"
+    },
+    {
+      "showing_id": "S010",
+      "application_id": "",
+      "lease_id": null,
+      "outcome": "missing_application_id"
+    }
+  ],
+  "exceptions": [
+    {
+      "kind": "ambiguous_listing",
+      "record_id": "L008",
+      "note": "Turn candidates: T003, T007. Excluded from turn-based results."
+    },
+    {
+      "kind": "repost",
+      "record_id": "E003",
+      "note": "T001: a repost does not start a new marketing period."
+    },
+    {
+      "kind": "after_cutoff",
+      "record_id": "E007",
+      "note": "T006: event occurred after the reporting date."
+    },
+    {
+      "kind": "unresolved_application_turn",
+      "record_id": "APP008",
+      "note": "Listing has no unique turn match."
+    },
+    {
+      "kind": "prelisted",
+      "record_id": "T002",
+      "note": "First website post preceded move-out. Retain the signed day difference."
+    },
+    {
+      "kind": "no_publish_at_cutoff",
+      "record_id": "T003",
+      "note": "Excluded from posting-dependent intervals. No first publish at the cutoff."
+    },
+    {
+      "kind": "open_turn",
+      "record_id": "T005",
+      "note": "Elapsed days through May 31; no completed move-out-to-start interval."
+    },
+    {
+      "kind": "no_publish_at_cutoff",
+      "record_id": "T006",
+      "note": "Excluded from posting-dependent intervals. No first publish at the cutoff."
+    },
+    {
+      "kind": "open_turn",
+      "record_id": "T006",
+      "note": "Elapsed days through May 31; no completed move-out-to-start interval."
+    },
+    {
+      "kind": "open_turn",
+      "record_id": "T007",
+      "note": "Elapsed days through May 31; no completed move-out-to-start interval."
+    },
+    {
+      "kind": "duplicate_export_row",
+      "record_id": "S002",
+      "note": "The same appointment ID and all fields repeat. Count once."
+    },
+    {
+      "kind": "no_signed_lease",
+      "record_id": "S007",
+      "note": "Application APP005 exists but has no eligible signed lease."
+    },
+    {
+      "kind": "unmatched_application",
+      "record_id": "S008",
+      "note": "Application APP999 is missing from the application export."
+    },
+    {
+      "kind": "missing_application_id",
+      "record_id": "S010",
+      "note": "Completed showing lacks an application ID; no inferred match."
+    },
+    {
+      "kind": "no_matched_showing",
+      "record_id": "K004",
+      "note": "Signed lease has no matched completed showing; excluded from the matched ratio."
+    }
+  ]
+}

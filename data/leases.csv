@@ -1,0 +1,6 @@
+lease_id,unit_id,application_id,lease_type,status,signed_at,start_date,revenue_start_date
+K001,U001,APP002,new,executed,2026-03-14T16:00:00Z,2026-03-21,2026-03-23
+K002,U002,APP001,new,executed,2026-04-07T15:30:00Z,2026-04-09,
+K003,U003,APP003,new,executed,2026-04-17T09:30:00Z,2026-04-25,2026-04-26
+K004,U001,APP004,new,executed,2026-05-02T17:00:00Z,2026-05-08,
+K005,U006,,renewal,executed,2026-04-10T12:00:00Z,2026-05-01,

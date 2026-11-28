@@ -1,0 +1,9 @@
+unit_id,snapshot_date,in_scope,status
+U001,2026-05-31,yes,occupied
+U002,2026-05-31,yes,occupied
+U003,2026-05-31,yes,vacant
+U004,2026-05-31,yes,vacant
+U005,2026-05-31,yes,vacant
+U006,2026-05-31,yes,occupied
+U007,2026-05-31,yes,occupied
+U008,2026-05-31,no,offline
