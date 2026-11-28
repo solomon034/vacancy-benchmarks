@@ -4,6 +4,8 @@ This example uses fictional records to demonstrate a measurement problem I encou
 
 Use the Excel workbook to inspect the dates and formulas, then compare the results with the source CSV and the independent verification script. I investigated source records and documented the measures in the original assignment. AI helped prepare the fictional data, workbook and checks for this example.
 
+[Open the interactive case study](https://samuelsvanegas.blogspot.com/2026/11/vacancy-benchmarks.html)
+
 ## See the vacancies behind the medians
 
 In this fictional sample, the six vacancies completed by September 30, 2025 had a median of **10 days**. Across all nine that had started, the median time observed was **12 days**.
