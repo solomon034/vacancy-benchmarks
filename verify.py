@@ -1,369 +1,430 @@
-"""Reconcile the fictional CSV exports, result file and saved Excel baseline.
+"""Check this fictional benchmark release from its CSVs using SQLite and the Python standard library."""
 
-Run with Python 3.9+ from any directory. The checks use only the standard
-library. They read the model outputs without importing or running the model.
-"""
-
+import argparse
 import csv
 import json
+import math
+import posixpath
+import runpy
 import sqlite3
+import statistics
 from datetime import date
-from math import isclose
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
-from statistics import median, quantiles
+from unittest.mock import patch
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parent
-START, END = "2026-03-01", "2026-05-31"
-KEYS = {
-    "turnovers": "turn_id",
-    "listings": "listing_id",
-    "posting_events": "event_id",
-    "applications": "application_id",
-    "leases": "lease_id",
-    "showings": "showing_id",
-    "occupancy": "unit_id",
-    "charges": "charge_id",
-    "gl_mapping": "gl_code",
+START, QUARTER, CUTOFF = "2025-01-01", "2025-04-01", "2025-06-30"
+SCHEMAS = {
+    "turns": "turn_id unit_id move_out available_on ready_yes listing_start fallback_post_date",
+    "listing_events": "event_id turn_id event_type event_date",
+    "applications": "app_id turn_id received approved status converted_on",
+    "leases": "lease_id unit_id turn_id app_id signed_on lease_start move_in lease_type",
+    "showings": "showing_id app_id turn_id showing_date status",
+    "inventory": "unit_id snapshot_date status",
+    "charges": "charge_id lease_id charge_date category charged paid",
 }
+DATE_FIELDS = set("move_out available_on ready_yes listing_start fallback_post_date event_date received approved converted_on signed_on lease_start move_in showing_date snapshot_date charge_date".split())
 
 
-def equal(label, actual, expected):
+def require(condition, explanation):
+    if not condition:
+        raise ValueError(explanation)
+
+
+def equal(actual, expected, label):
     if isinstance(expected, (float, int)) and isinstance(actual, (float, int)):
-        matched = isclose(actual, expected, abs_tol=1e-8)
+        require(math.isclose(actual, expected, rel_tol=1e-7, abs_tol=1e-7),
+                f"{label}: got {actual}, expected {expected}")
     else:
-        matched = actual == expected
-    if not matched:
-        raise ValueError(f"{label}: expected {expected!r}; found {actual!r}")
+        require(actual == expected, f"{label}: got {actual!r}, expected {expected!r}")
 
 
-def read_exports():
+def read_sources():
     db = sqlite3.connect(":memory:")
     db.row_factory = sqlite3.Row
-    db.execute("CREATE TABLE repeated_showing (showing_id TEXT NOT NULL)")
-    for table, key in KEYS.items():
-        with (ROOT / "data" / f"{table}.csv").open(encoding="utf-8-sig", newline="") as src:
-            reader = csv.DictReader(src)
-            names = reader.fieldnames
-            if not names or key not in names or not all(n.isidentifier() for n in names):
-                raise ValueError(f"{table}: missing key or invalid column names")
-            columns = ", ".join(f'"{name}" TEXT' for name in names)
-            db.execute(f'CREATE TABLE "{table}" ({columns}, PRIMARY KEY ("{key}"))')
-            placeholders = ",".join("?" for _ in names)
-            for row in reader:
-                if not row[key].strip():
-                    raise ValueError(f"{table}: empty {key}")
-                try:
-                    db.execute(f'INSERT INTO "{table}" VALUES ({placeholders})',
-                               [row[name].strip() or None for name in names])
-                except sqlite3.IntegrityError as exc:
-                    saved = db.execute(f'SELECT * FROM "{table}" WHERE "{key}"=?', (row[key],)).fetchone()
-                    if table != "showings" or list(saved) != [row[name].strip() or None for name in names]:
-                        raise ValueError(f"{table}: unexpected or conflicting duplicate {key} = {row[key]}") from exc
-                    db.execute("INSERT INTO repeated_showing VALUES (?)", (row[key],))
+    for table, names in SCHEMAS.items():
+        columns = names.split()
+        with (ROOT / "data" / (table + ".csv")).open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            require(set(columns) <= set(reader.fieldnames or []), f"Missing columns in {table}")
+            rows = []
+            for record in reader:
+                values = [record[key] or None for key in columns]
+                for key in DATE_FIELDS.intersection(columns):
+                    if record[key]:
+                        equal(date.fromisoformat(record[key]).isoformat(), record[key], f"{table}.{key}")
+                rows.append(values)
+        primary_key = "unit_id, snapshot_date" if table == "inventory" else columns[0]
+        require(all(r[0] is not None for r in rows), f"Missing key in {table}")
+        db.execute(f"CREATE TABLE {table} ({', '.join(columns)}, PRIMARY KEY ({primary_key}))")
+        db.executemany(f"INSERT INTO {table} VALUES ({', '.join('?' for _ in columns)})", rows)
     return db
 
 
-def workbook_values():
-    """Load formula cells from Baseline by its sheet name, not sheet number."""
-    ns = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
-          "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
-    with ZipFile(ROOT / "leasing-benchmarks.xlsx") as book:
-        sheets = ET.fromstring(book.read("xl/workbook.xml"))
-        baseline = sheets.find(".//s:sheet[@name='Baseline']", ns)
-        if baseline is None:
-            raise ValueError("Workbook is missing Baseline")
-        relid = baseline.get("{" + ns["r"] + "}id")
-        rels = ET.fromstring(book.read("xl/_rels/workbook.xml.rels"))
-        target = next(r.get("Target") for r in rels if r.get("Id") == relid)
-        path = target.lstrip("/") if target.startswith("/") else "xl/" + target
-        data = ET.fromstring(book.read(path))
-        out = {}
-        refs = [f"B{row}" for row in range(8, 20)] + [f"D{row}" for row in range(8, 16)]
-        for ref in refs:
-            cell = data.find(f".//s:c[@r='{ref}']", ns)
-            if cell is None or cell.find("s:f", ns) is None:
-                raise ValueError(f"Baseline!{ref}: missing formula")
-            value = cell.findtext("s:v", namespaces=ns)
-            if value is None:
-                raise ValueError(f"Baseline!{ref}: missing saved result")
-            out[ref] = float(value)
-        return out
+def series(values):
+    values = sorted(values)
+    if not values:
+        return {"n": 0, "value": None, "p25": None}
+    position = (len(values) - 1) / 4
+    i = math.floor(position)
+    q1 = values[i] + (position - i) * (values[math.ceil(position)] - values[i])
+    return {"n": len(values), "value": statistics.median(values), "p25": q1}
 
 
-def values(db, sql, args=()):
-    return [row[0] for row in db.execute(sql, args)]
+def source_rows(db):
+    def check_links(child, key, parent, parent_key=None):
+        missing = db.execute(f"""SELECT COUNT(*) FROM {child} AS c
+            LEFT JOIN {parent} AS p ON c.{key} = p.{parent_key or key}
+            WHERE c.{key} IS NOT NULL AND p.{parent_key or key} IS NULL""").fetchone()[0]
+        equal(missing, 0, f"Orphaned {child}.{key}")
+
+    for child in ("listing_events", "applications", "leases", "showings"):
+        check_links(child, "turn_id", "turns")
+    for child in ("leases", "showings"):
+        check_links(child, "app_id", "applications")
+    check_links("charges", "lease_id", "leases")
+    for child in ("leases", "showings"):
+        bad = db.execute(f"""SELECT COUNT(*) FROM {child} c JOIN applications a USING (app_id)
+            WHERE a.turn_id != c.turn_id""").fetchone()[0]
+        equal(bad, 0, f"{child} points to an application on another turn")
+    return db
 
 
-def days(start, end):
-    return (date.fromisoformat(end[:10]) - date.fromisoformat(start[:10])).days
+def calculate(db):
+    params = {"s": START, "q": QUARTER, "c": CUTOFF}
+    def rows(query):
+        return list(db.execute(query, params))
+
+    metrics = {}
+    all_turns = rows("""SELECT t.*, l.move_in, l.lease_start,
+        (SELECT MIN(n.lease_start) FROM leases n
+         WHERE n.unit_id=t.unit_id AND n.lease_type='new' AND n.lease_start>=t.move_out) AS next_start,
+        (SELECT MIN(e.event_date) FROM listing_events e
+         WHERE e.turn_id=t.turn_id AND e.event_type='first_post' AND e.event_date<=:c) AS first_post,
+        (SELECT MIN(a.approved) FROM applications a
+         WHERE a.turn_id=t.turn_id AND a.approved BETWEEN t.listing_start AND :c) AS first_approval
+        FROM turns t LEFT JOIN leases l ON l.turn_id=t.turn_id AND l.lease_type='new'
+        WHERE t.move_out BETWEEN :s AND :c ORDER BY t.turn_id""")
+    durations = {key: [] for key in ("all", "leased", "post", "market", "available", "ready", "select")}
+    def elapsed(a, b):
+        return (date.fromisoformat(b) - date.fromisoformat(a)).days
+
+    def add(key, start, end):
+        if start and end and start <= end <= CUTOFF:
+            durations[key].append(elapsed(start, end))
+
+    for r in all_turns:
+        add("all", r["move_out"], min(CUTOFF, r["move_in"] or r["lease_start"] or CUTOFF))
+        add("leased", r["move_out"], r["next_start"])
+        add("post", r["move_out"], r["first_post"])
+        add("market", r["first_post"], r["lease_start"])
+        if r["available_on"] and r["ready_yes"] and r["lease_start"] and max(r["available_on"],r["ready_yes"])<=r["lease_start"]:
+            add("available", r["available_on"], r["lease_start"])
+            add("ready", r["ready_yes"], r["lease_start"])
+        add("select", r["listing_start"], r["first_approval"])
+    for i, key in enumerate(("all", "leased", "post", "market", "ready", "select"), start=1):
+        metrics[i] = series(durations[key])
+        metrics[i]["eligible"] = len(all_turns)
+    require(any((r["move_in"] or r["lease_start"] or "") > CUTOFF for r in all_turns),
+            "Fixture needs a stored future endpoint for the as-of rule")
+    require(any(not r["first_post"] for r in all_turns), "Fixture needs a missing original post")
+    require(any(not r["first_post"] and r["fallback_post_date"] for r in all_turns),
+            "A fallback must remain outside confirmed first-post coverage")
+
+    leases = rows("""SELECT l.*, a.approved FROM leases l LEFT JOIN applications a USING (app_id)
+        WHERE l.lease_type='new' AND l.signed_on BETWEEN :s AND :c""")
+    approval_gaps = [elapsed(r["approved"], r["signed_on"]) for r in leases if r["approved"]]
+    require({300, 301} <= set(approval_gaps), "Missing adjacent 300/301-day boundary records")
+    metrics[7] = series(d for d in approval_gaps if 0 <= d <= 300)
+    metrics[8] = series(elapsed(r["signed_on"], r["lease_start"]) for r in leases
+                        if r["lease_start"] and r["signed_on"] <= r["lease_start"] <= CUTOFF)
+    for i in (7, 8):
+        metrics[i]["eligible"] = len(leases)
+
+    inventory = rows("SELECT status FROM inventory WHERE snapshot_date=:c AND status IN ('occupied','vacant')")
+    occupied = sum(r[0] == "occupied" for r in inventory)
+    metrics[9] = {"value": 100 * occupied / len(inventory), "occupied": occupied,
+                  "eligible": len(inventory)}
+    signed = rows("""SELECT DISTINCT lease_id, app_id, turn_id, signed_on FROM leases
+        WHERE lease_type='new' AND signed_on BETWEEN :q AND :c""")
+    windows = {}
+    for window in (START, QUARTER):
+        visits = list(db.execute("""SELECT showing_id, app_id, turn_id, showing_date FROM showings
+            WHERE status='completed' AND showing_date BETWEEN ? AND ?
+            ORDER BY showing_id""", (window, CUTOFF)))
+        pairs = {(v["showing_id"], l["lease_id"]) for v in visits for l in signed
+                 if v["app_id"] and v["app_id"] == l["app_id"] and v["turn_id"] == l["turn_id"]
+                 and v["showing_date"] <= l["signed_on"]}
+        matched = sorted({vid for vid, lid in pairs})
+        matched_leases = {lid for vid, lid in pairs}
+        windows[window] = {
+            "matched": matched, "unmatched_visits": [r["showing_id"] for r in visits if r["showing_id"] not in matched],
+            "unmatched_leases": [r["lease_id"] for r in signed if r["lease_id"] not in matched_leases],
+            "signed": sorted(r["lease_id"] for r in signed), "ratio": len(matched) / len(signed),
+        }
+    metrics[10] = {"value": windows[QUARTER]["ratio"], "eligible": len(signed),
+                   "matched": len(windows[QUARTER]["matched"])}
+    require(len(windows[START]["matched"]) > metrics[10]["matched"],
+            "Six-month example must include additional visits")
+    require(windows[QUARTER]["unmatched_visits"] and windows[QUARTER]["unmatched_leases"],
+            "Quarter must preserve and expose unmatched visits and leases")
+
+    charges = rows("""SELECT c.* FROM charges c JOIN leases l USING (lease_id)
+        WHERE l.lease_type='new' AND l.signed_on BETWEEN :q AND :c
+          AND c.charge_date BETWEEN :q AND :c AND c.category IN ('ancillary','billback')""")
+    amounts = {}
+    for field in ("charged", "paid"):
+        for flag in ("including", "excluding"):
+            included = [r for r in charges if flag == "including" or r["category"] != "billback"]
+            total = sum((Decimal(r[field]) for r in included), Decimal(0))
+            amounts[field, flag] = {"total": float(total), "per_lease": float(total / len(signed)),
+                                   "rows": len(included), "ids": sorted(r["charge_id"] for r in included)}
+    metrics[11] = {"value": amounts["charged", "including"]["per_lease"], "eligible": len(signed),
+                   "n": len(charges)}
+    return metrics, durations, windows, amounts
 
 
-def build_checks(db):
-    # Match leases through the application and listing. A unit alone would
-    # mix U001's March and April turns. No production model is imported here.
-    db.execute("CREATE TABLE window(start TEXT, cutoff TEXT)")
-    db.execute("INSERT INTO window VALUES (?, ?)", (START, END))
-    db.executescript("""
-        CREATE VIEW signings AS
-        SELECT k.* FROM leases k, window w
-        WHERE k.lease_type = 'new'
-          AND date(k.signed_at) BETWEEN w.start AND w.cutoff;
+def check_examples(db, windows, output):
+    demos = {row["app_id"]: row for row in output["details"]["timelines"]}
+    equal(set(demos), {"A04", "A06"}, "Timeline examples")
+    for app_id, detail in demos.items():
+        source = db.execute("""SELECT a.*, l.lease_id, l.signed_on FROM applications a
+            LEFT JOIN leases l USING (app_id) WHERE a.app_id=?""", (app_id,)).fetchone()
+        source_events = [("Completed showing", row["showing_date"], row["showing_id"])
+                         for row in db.execute("""SELECT showing_date, showing_id FROM showings
+                             WHERE app_id=? AND status='completed' ORDER BY showing_date,showing_id""", (app_id,))]
+        for label, col, key in (("Application received", "received", app_id), ("Approval recorded", "approved", app_id),
+                                ("Lease signed", "signed_on", source["lease_id"]),
+                                ("Conversion recorded", "converted_on", app_id)):
+            source_events.append((label, source[col] or "", key or ""))
+        equal([(event["event"], event["date"], event["source_id"]) for event in detail["events"]],
+              source_events, f"{app_id} published event identifiers and missing dates")
+        equal(detail["status"], source["status"], f"{app_id} recorded status")
+    timeline = db.execute("""SELECT a.received, a.status, a.converted_on, l.signed_on,
+        (SELECT MIN(s.showing_date) FROM showings s WHERE s.app_id = a.app_id AND s.status='completed') AS showing
+        FROM applications a LEFT JOIN leases l USING (app_id) WHERE a.app_id='A04'""").fetchone()
+    equal(tuple(timeline), ("2025-04-15", "tenant", "2025-04-29", "2025-04-28", "2025-04-10"),
+          "A04 dated events; signing and conversion dates differ")
+    unknown = db.execute("""SELECT a.received, a.status, a.converted_on, l.signed_on
+        FROM applications a LEFT JOIN leases l USING (app_id) WHERE a.app_id='A06'""").fetchone()
+    equal(tuple(unknown), ("2025-05-27", "tenant", None, None), "A06 preserves missing dates")
+    equal(windows[QUARTER]["matched"], "S03 S04 S05 S06 S08 S09".split(), "Aligned showing IDs")
+    equal(sorted(set(windows[START]["matched"]) - set(windows[QUARTER]["matched"])),
+          "S01 S02 S07".split(), "Earlier visits admitted by changing only the window")
+    equal(windows[QUARTER]["unmatched_visits"], ["S10", "S11"], "Unmatched completed quarter visits")
+    equal(windows[QUARTER]["unmatched_leases"], ["L04"], "Signed lease without a qualifying visit")
+    equal(windows[START]["signed"], windows[QUARTER]["signed"], "Fixed denominator across Notes comparison")
+    future = db.execute("""SELECT CAST(julianday(?) - julianday(t.move_out) AS INT) AS elapsed,
+        CAST(julianday(l.lease_start) - julianday(t.move_out) AS INT) AS full_gap
+        FROM turns t JOIN leases l USING (turn_id) WHERE t.turn_id='T06'""", (CUTOFF,)).fetchone()
+    equal(tuple(future), (29, 41), "T06 capped exposure vs future date")
+    post = db.execute("""SELECT MIN(CASE WHEN event_type='first_post' THEN event_date END),
+        MIN(CASE WHEN event_type='repost' THEN event_date END) FROM listing_events WHERE turn_id='T03'""").fetchone()
+    equal(tuple(post), ("2025-04-07", "2025-04-09"), "T03 recovered original and later repost")
+    grouping = db.execute("""SELECT a.app_id AS first_app,
+        (SELECT l.app_id FROM leases l WHERE l.turn_id=a.turn_id AND l.lease_type='new')
+        FROM applications a WHERE a.turn_id='T01' ORDER BY a.approved, a.app_id LIMIT 1""").fetchone()
+    equal(tuple(grouping), ("A01", "A02"), "First approval and eventual signer may differ")
+    boundary_sql = """SELECT treatment FROM (
+        SELECT CASE WHEN (julianday(l.signed_on)-julianday(a.approved)) BETWEEN 0 AND 300
+        THEN 'included' ELSE 'excluded' END AS treatment
+        FROM leases l JOIN applications a USING (app_id) WHERE a.app_id=?)"""
+    equal(db.execute(boundary_sql, ("A10",)).fetchone()[0], "included", "Original 300-day edge")
+    equal(db.execute(boundary_sql, ("A11",)).fetchone()[0], "excluded", "Original 301-day edge")
+    db.execute("SAVEPOINT just_inside")
+    try:
+        db.execute("UPDATE applications SET approved = date(approved, '+1 day') WHERE app_id='A10'")
+        interval = db.execute("""SELECT julianday(l.signed_on)-julianday(a.approved) FROM leases l
+            JOIN applications a USING (app_id) WHERE a.app_id='A10'""").fetchone()[0]
+        equal(interval, 299, "Temporary 299-day case")
+        equal(db.execute(boundary_sql, ("A10",)).fetchone()[0], "included", "299-day case included")
+    finally:
+        db.execute("ROLLBACK TO just_inside")
+        db.execute("RELEASE just_inside")
+    db.execute("SAVEPOINT same_day_turn")
+    try:
+        db.execute("UPDATE turns SET move_out='2025-01-26' WHERE turn_id='T01'")
+        _, altered, _, _ = calculate(db)
+        require(0 in altered["leased"], "Same-unit lease start on move-out day must enter as zero days")
+    finally:
+        db.execute("ROLLBACK TO same_day_turn")
+        db.execute("RELEASE same_day_turn")
 
-        CREATE VIEW candidate_links AS
-        SELECT l.listing_id, t.turn_id, count(*) OVER (PARTITION BY l.listing_id) AS possibilities
-        FROM listings l JOIN turnovers t ON t.unit_id=l.unit_id CROSS JOIN window w
-        WHERE l.listing_start_date BETWEEN date(t.move_out_date, '-7 days') AND COALESCE(t.turn_end_date, w.cutoff)
-          AND date(l.listing_start_date)<=w.cutoff;
-        CREATE VIEW clear_links AS SELECT * FROM candidate_links WHERE possibilities=1;
 
-        CREATE VIEW started AS
-        SELECT t.turn_id, k.lease_id, k.start_date, k.revenue_start_date, k.signed_at,
-               CASE WHEN a.decision='approved' THEN a.decision_at END AS approved_at,
-               row_number() OVER (
-                   PARTITION BY t.turn_id ORDER BY k.start_date, k.lease_id
-               ) AS start_order
-        FROM turnovers t JOIN clear_links u ON u.turn_id=t.turn_id JOIN listings l USING(listing_id)
-        JOIN applications a ON a.listing_id=l.listing_id
-        JOIN leases k ON k.unit_id=t.unit_id AND k.application_id=a.application_id
-        CROSS JOIN window w
-        WHERE k.lease_type='new' AND k.status='executed' AND date(k.signed_at)<=w.cutoff
-          AND k.start_date BETWEEN t.move_out_date AND w.cutoff;
-
-        CREATE VIEW observations AS
-        SELECT t.*, l.listing_id, l.listing_start_date, k.lease_id, k.start_date, k.signed_at,
-               CASE WHEN k.revenue_start_date<=w.cutoff THEN k.revenue_start_date END AS revenue_start_date,
-               k.approved_at AS winner_approval,
-               (SELECT MIN(p.event_at) FROM posting_events p
-                WHERE p.listing_id = l.listing_id AND p.event_type = 'publish'
-                  AND date(p.event_at) <= w.cutoff) AS posted,
-               (SELECT MIN(first.decision_at) FROM applications first
-                WHERE first.listing_id = l.listing_id AND first.decision = 'approved'
-                  AND date(first.decision_at) <= w.cutoff) AS first_approval
-        FROM turnovers t CROSS JOIN window w
-        LEFT JOIN clear_links u ON u.turn_id=t.turn_id
-        LEFT JOIN listings l ON l.listing_id=u.listing_id
-        LEFT JOIN started k ON k.turn_id=t.turn_id AND k.start_order=1
-        WHERE t.move_out_date BETWEEN w.start AND w.cutoff;
-
-        CREATE VIEW visits AS
-        SELECT s.showing_id, s.application_id, a.application_id AS known_app, k.lease_id
-        FROM showings s CROSS JOIN window w
-        LEFT JOIN applications a ON s.application_id = a.application_id
-        LEFT JOIN signings k ON k.application_id = a.application_id
-        WHERE s.outcome='completed' AND date(s.showing_at) BETWEEN w.start AND w.cutoff;
-
-        CREATE VIEW eligible_fees AS
-        SELECT c.charge_id, CASE WHEN g.is_billback='yes' THEN 'billback' ELSE 'ancillary' END AS category,
-               CAST(ROUND(100 * CAST(c.amount AS REAL)) AS INTEGER) AS cents
-        FROM charges c JOIN signings k USING(lease_id) JOIN gl_mapping g USING(gl_code)
-        CROSS JOIN window w WHERE c.posted_date BETWEEN w.start AND w.cutoff
-          AND k.status='executed'
-          AND g.include_as_ancillary='yes';
-    """)
+def workbook_sheet(archive, sheet_name):
+    """Extract formulas and cached numbers without Excel or a spreadsheet library."""
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    workbook = ET.fromstring(archive.read("xl/workbook.xml"))
+    relation = next(s for s in workbook.findall("m:sheets/m:sheet", ns) if s.get("name") == sheet_name)
+    rel_id = relation.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id")
+    target = next(r.get("Target") for r in ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+                  if r.get("Id") == rel_id)
+    target = target.lstrip("/") if target.startswith("/") else posixpath.normpath(posixpath.join("xl", target))
+    shared = []
+    if "xl/sharedStrings.xml" in archive.namelist():
+        strings = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+        shared = ["".join(t.text or "" for t in s.iterfind(".//m:t", ns)) for s in strings]
+    cells = {}
+    for c in ET.fromstring(archive.read(target)).iterfind(".//m:c", ns):
+        raw = c.findtext("m:v", namespaces=ns)
+        typ = c.get("t")
+        if typ == "inlineStr":
+            value = "".join(t.text or "" for t in c.iterfind(".//m:t", ns))
+        elif raw is None:
+            value = None
+        elif typ == "s":
+            value = shared[int(raw)]
+        elif typ in (None, "n"):
+            value = float(raw)
+        else:
+            value = raw
+        cells[c.get("r")] = (value, c.findtext("m:f", namespaces=ns))
+    return cells
 
 
-def check_keys(db):
-    """Screen all joins for unexpected gaps, in addition to CSV primary keys."""
-    joins = [
-        ("posting_events", "listing_id", "listings", []),
-        ("applications", "listing_id", "listings", []),
-        ("leases", "application_id", "applications", []),
-        ("showings", "listing_id", "listings", []),
-        ("showings", "application_id", "applications", ["APP999"]),
-        ("charges", "lease_id", "leases", []),
-        ("charges", "gl_code", "gl_mapping", []),
+def verify_book(path, metrics, durations, amounts):
+    with ZipFile(path) as archive:
+        cells = workbook_sheet(archive, "Baseline")
+        money_cells = workbook_sheet(archive, "Money")
+
+    def compare_cell(address, value, *, formula=False):
+        actual, expression = cells.get(address, (None, None))
+        equal(actual, value, f"Baseline!{address}")
+        if formula:
+            require(expression, f"Expected a live formula in Baseline!{address}")
+
+    durations_in_order = [
+        (i, metrics[i]) for i in range(1, 5)
+    ] + [(5, series(durations["available"])), (5, series(durations["ready"]))] + [
+        (i, metrics[i]) for i in range(6, 9)
     ]
-    for child, field, parent, expected_orphans in joins:
-        query = (f"SELECT DISTINCT c.{field} FROM {child} c LEFT JOIN {parent} p "
-                 f"ON c.{field} = p.{field} WHERE c.{field} IS NOT NULL "
-                 f"AND p.{field} IS NULL ORDER BY c.{field}")
-        equal(f"{child}.{field} orphan IDs", values(db, query), expected_orphans)
-    equal("one observation per turn",
-          values(db, "SELECT turn_id FROM observations GROUP BY turn_id HAVING COUNT(*) <> 1"), [])
-    equal("no dropped turns",
-          set(values(db, "SELECT turn_id FROM observations")),
-          set(values(db, "SELECT turn_id FROM turnovers WHERE move_out_date BETWEEN ? AND ?", (START, END))))
-    equal("new signed leases linked to one eligible turn", sorted(values(db,
-          "SELECT lease_id FROM observations WHERE lease_id IS NOT NULL")),
-          sorted(values(db, "SELECT lease_id FROM signings")))
-    equal("renewal excluded from new leases", values(db, "SELECT lease_id FROM signings WHERE lease_type = 'renewal'"), [])
-    ambiguous = [tuple(r) for r in db.execute("""
-        SELECT listing_id, turn_id FROM candidate_links WHERE possibilities>1 ORDER BY listing_id, turn_id""")]
-    equal("two competing turnover matches left unresolved", ambiguous, [("L008", "T003"), ("L008", "T007")])
-    equal("ambiguous application left out of selection sample", values(db, """
-        SELECT application_id FROM applications WHERE listing_id NOT IN (SELECT listing_id FROM clear_links)
-        ORDER BY application_id"""), ["APP008"])
+    for row, (metric_id, stats) in enumerate(durations_in_order, start=7):
+        compare_cell(f"A{row}", metric_id)
+        compare_cell(f"C{row}", stats["value"], formula=True)
+        compare_cell(f"D{row}", stats["p25"], formula=True)
+        compare_cell(f"E{row}", stats["n"], formula=True)
+        compare_cell(f"F{row}", metrics[metric_id]["eligible"])
+        if metric_id in (5, 7, 8):
+            compare_cell(f"G{row}", None)
+    compare_cell("C16", metrics[9]["value"] / 100, formula=True)
+    compare_cell("E16", metrics[9]["occupied"], formula=True)
+    compare_cell("F16", metrics[9]["eligible"], formula=True)
+    compare_cell("C17", metrics[10]["value"], formula=True)
+    compare_cell("E17", metrics[10]["matched"], formula=True)
+    compare_cell("F17", metrics[10]["eligible"], formula=True)
+    compare_cell("G17", "Track")
+    for row, key in enumerate((("charged", "including"), ("charged", "excluding"),
+                               ("paid", "including"), ("paid", "excluding")), 18):
+        compare_cell(f"C{row}", amounts[key]["per_lease"], formula=True)
+        compare_cell(f"E{row}", amounts[key]["rows"], formula=True)
+        compare_cell(f"F{row}", metrics[11]["eligible"], formula=True)
+        compare_cell(f"G{row}", "Track")
+        money_row = row - 13
+        for col, target in (("B", amounts[key]["total"]), ("C", metrics[11]["eligible"]),
+                            ("D", amounts[key]["per_lease"])):
+            address = f"{col}{money_row}"
+            actual, expression = money_cells.get(address, (None, None))
+            equal(actual, target, f"Money!{address}")
+            require(expression, f"Expected a live formula in Money!{address}")
 
 
-def recompute(db):
-    rows = list(db.execute("SELECT * FROM observations ORDER BY turn_id"))
-    signed = list(db.execute("SELECT * FROM signings ORDER BY lease_id"))
-    occupancy = list(db.execute("SELECT status FROM occupancy WHERE snapshot_date=? AND in_scope='yes'", (END,)))
-    visit_matches = list(db.execute("SELECT * FROM visits WHERE lease_id IS NOT NULL"))
-    fees = list(db.execute("SELECT cents, category FROM eligible_fees"))
-    leased = [r for r in rows if r["lease_id"]]
-    # Each row in the following eight samples is an individual measured turn.
-    samples = [
-        [days(r["move_out_date"], r["revenue_start_date"] or r["start_date"] or END) for r in rows],
-        [days(r["move_out_date"], r["start_date"]) for r in leased],
-        [days(r["move_out_date"], r["posted"]) for r in rows if r["posted"]],
-        [days(r["posted"], r["start_date"]) for r in leased if r["posted"]],
-        [days(r["rent_ready_yes_date"], r["revenue_start_date"] or r["start_date"]) for r in leased if r["rent_ready_yes_date"]],
-        [days(r["listing_start_date"], r["first_approval"]) for r in rows if r["listing_start_date"] and r["first_approval"]],
-        [days(r["winner_approval"], r["signed_at"]) for r in leased if r["winner_approval"]],
-        [days(r["signed_at"], r["start_date"]) for r in leased],
-    ]
-    scope = [len(rows), len(rows), len(rows), len(leased), len(leased), len(rows), len(leased), len(leased)]
-    metrics = [(median(s), len(s), n) for s, n in zip(samples, scope)]
-    n_occupied = sum(r["status"] == "occupied" for r in occupancy)
-    n_matched = len({r["lease_id"] for r in visit_matches})
-    n_executed = sum(r["status"] == "executed" for r in signed)
-    metrics.extend([
-        (round(100 * n_occupied / len(occupancy), 1), n_occupied, len(occupancy)),
-        (len(visit_matches) / n_matched, len(visit_matches), n_matched),
-        (sum(r["cents"] for r in fees) / (100 * n_executed), len(fees), n_executed),
-    ])
-    available_days = [days(r["available_on_date"], r["revenue_start_date"] or r["start_date"])
-                      for r in leased if r["available_on_date"]]
-    alternatives = {
-        "available_on_days": median(available_days),
-        "available_on_p25": quantiles(available_days, n=4, method="inclusive")[0],
-        "ancillary_excluding_billbacks": sum(r["cents"] for r in fees if r["category"] == "ancillary") / (100 * n_executed),
-    }
-    faster_quartiles = [quantiles(s, n=4, method="inclusive")[0] if len(s)>1 else s[0] for s in samples]
-    return metrics, alternatives, n_occupied / len(occupancy), faster_quartiles
+def verify_json(output, expected, durations, windows, amounts):
+    def displayed(amount):
+        return float(Decimal(str(amount)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+    results = {r["id"]: r for r in output["metrics"]}
+    equal(sorted(results), list(range(1, 12)), "IDs in results.json")
+    for i in range(1, 12):
+        value = displayed(expected[i]["value"]) if i in (9, 11) else expected[i]["value"]
+        equal(results[i]["value"], value, f"Metric {i} result")
+        equal(results[i]["denominator"], expected[i]["eligible"], f"Metric {i} available population")
+        if i <= 8:
+            for name in ("n", "p25"):
+                equal(results[i][name], expected[i][name], f"Metric {i} {name}")
+        if i in (5, 7, 8, 10, 11):
+            equal(results[i]["comparison"], "Track" if i >= 10 else None, f"Metric {i} comparison")
+    equal(results[11]["n"], expected[11]["n"], "Eligible charge rows")
+    for key, source in (("available_on", "available"), ("ready_yes", "ready")):
+        for field, expected_value in series(durations[source]).items():
+            equal(results[5]["series"][key][field], expected_value, f"Metric 5 {key} {field}")
+    for row, n, denom in ((9, expected[9]["occupied"], expected[9]["eligible"]),
+                          (10, expected[10]["matched"], expected[10]["eligible"])):
+        equal(results[row]["n"], n, f"Metric {row} numerator")
+        equal(results[row]["denominator"], denom, f"Metric {row} denominator")
+    for key, pair in (("charged_all", ("charged", "including")), ("charged_ex_billbacks", ("charged", "excluding")),
+                      ("paid_all", ("paid", "including")), ("paid_ex_billbacks", ("paid", "excluding"))):
+        detail = results[11]["series"][key]
+        equal(detail["value"], displayed(amounts[pair]["per_lease"]), f"Metric 11 {key} per lease")
+        equal(detail["total"], amounts[pair]["total"], f"Metric 11 {key} charge-date total")
+        equal(detail["n"], expected[11]["eligible"], f"Metric 11 {key} denominator")
+        equal(sorted(detail["charge_ids"]), amounts[pair]["ids"], f"Metric 11 {key} charge IDs")
+    for key, start in (("mixed", START), ("aligned", QUARTER)):
+        public = output["details"]["windows"][key]
+        calc = windows[start]
+        equal(public["start"], start, f"{key} visit start")
+        equal(public["end"], CUTOFF, f"{key} visit end")
+        equal(sorted(public["lease_ids"]), calc["signed"], f"{key} signed cohort")
+        equal(sorted(public["included_ids"]), calc["matched"], f"{key} qualifying visits")
+        equal(sorted(public["unmatched_ids"]), sorted(calc["unmatched_visits"]), f"{key} unlinked visits")
+        equal(sorted(l for l, count in public["visits_by_lease"].items() if count == 0),
+              sorted(calc["unmatched_leases"]), f"{key} leases lacking an eligible visit")
+        equal(public["ratio"], calc["ratio"], f"{key} Notes result")
 
 
-def check_walkthroughs(db, traces):
-    posting = db.execute("SELECT * FROM observations WHERE turn_id='T001'").fetchone()
-    first, repost = db.execute("""
-        SELECT event_id, event_at FROM posting_events
-        WHERE listing_id=? AND event_type IN ('publish', 'repost') ORDER BY event_at
-    """, (posting["listing_id"],)).fetchall()
-    equal("first publish row and elapsed days",
-          (first["event_id"], posting["posted"], days(posting["move_out_date"], first["event_at"])),
-          ("E001", first["event_at"], 3))
-    equal("first post to lease start", days(first["event_at"], posting["start_date"]), 17)
-    equal("repost would give a different listing interval",
-          (repost["event_id"], days(posting["move_out_date"], repost["event_at"])), ("E003", 6))
-    recover = traces["recover_event"]
-    equal("posting walkthrough first event", recover["first_publish"]["event_at"], first["event_at"])
-    equal("posting walkthrough repost", recover["repost"]["event_at"], repost["event_at"])
-    equal("posting walkthrough durations", [recover[k] for k in ("first_post_days", "repost_days", "post_to_start_days")],
-          [days(posting["move_out_date"], first["event_at"]), days(posting["move_out_date"], repost["event_at"]),
-           days(first["event_at"], posting["start_date"])])
-    equal("missing eligible posting by cutoff",
-          values(db, "SELECT turn_id FROM observations WHERE posted IS NULL ORDER BY turn_id"), ["T003", "T006"])
-    equal("genuinely absent and future-only events remain distinct", values(db, """
-        SELECT DISTINCT l.turn_id FROM clear_links l JOIN posting_events p USING(listing_id)
-        WHERE p.event_type='publish' AND date(p.event_at)>? ORDER BY l.turn_id""", (END,)), ["T006"])
-    equal("retain negative pre-list duration", values(db, """
-        SELECT CAST(julianday(date(posted))-julianday(move_out_date) AS INT)
-        FROM observations WHERE posted < move_out_date"""), [-1])
-
-    trace = db.execute("""
-        SELECT k.application_id, k.signed_at, a.decision_at FROM signings k
-        JOIN applications a USING(application_id) WHERE k.lease_id='K002'""").fetchone()
-    equal("winning application and approval-to-signing proxy",
-          (trace["application_id"], days(trace["decision_at"], trace["signed_at"])), ("APP001", 4))
-    equal("hypothetical April 4 send only; this is not a recorded event",
-          days(trace["decision_at"], "2026-04-04"), 1)
-    proxy = traces["choose_proxy"]
-    equal("proxy walkthrough approval and signing", (proxy["approved_at"], proxy["signed_at"]),
-          (trace["decision_at"], trace["signed_at"]))
-    equal("proxy walkthrough direct interval unavailable",
-          (proxy["sent_at"], proxy["direct_days"], proxy["approval_to_sign_days"]), (None, None, 4))
-    equal("worked hypothetical interval", proxy["hypothetical_direct_days"], days(trace["decision_at"], proxy["hypothetical_sent_date"]))
-    equal("first listing approval differs from the winning application",
-          (posting["first_approval"][:10], posting["winner_approval"][:10]), ("2026-03-10", "2026-03-12"))
-    for table in ("applications", "leases"):
-        columns = {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}
-        equal(f"{table}: no direct send or execution timestamps",
-              columns.intersection({"sent_at", "lease_sent_at", "executed_at", "fully_executed_at"}), set())
-
-    equal("exact repeated export row excluded", values(db, "SELECT showing_id FROM repeated_showing"), ["S002"])
-    equal("two completed showings match one lease via APP002", [tuple(r) for r in db.execute("""
-        SELECT showing_id, application_id, lease_id FROM visits
-        WHERE lease_id='K001' ORDER BY showing_id""")],
-          [("S001", "APP002", "K001"), ("S002", "APP002", "K001")])
-    equal("showings without a signed lease and with an unknown ID", [tuple(r) for r in db.execute("""
-        SELECT showing_id, known_app, application_id FROM visits
-        WHERE lease_id IS NULL ORDER BY showing_id""")],
-          [("S007", "APP005", "APP005"), ("S008", None, "APP999"), ("S010", None, None)])
-    counts = db.execute("""
-        SELECT COUNT(*), COUNT(lease_id), COUNT(DISTINCT lease_id) FROM visits""").fetchone()
-    equal("completed visits, matched visits, distinct matched leases", tuple(counts), (9, 6, 3))
-    match = traces["connect_reports"]
-    equal("matching walkthrough sample and re-export", (match["showing_ids"], match["repeated_showing_ids"]),
-          (["S001", "S002"], ["S002"]))
-    equal("matching walkthrough numerator and denominator", (match["matched_showings"], match["distinct_matched_leases"]),
-          tuple(counts)[1:])
-    equal("signed leases without a matched showing", values(db, """
-        SELECT lease_id FROM signings EXCEPT SELECT lease_id FROM visits WHERE lease_id IS NOT NULL"""), ["K004"])
-    print("T001: 3 days from move-out to first post and 17 to lease start. Using the repost would give 6 and 14.")
-    print("APP001 -> K002: observed approval to signing = 4 days. An assumed April 4 send would give 1 day.")
-    print("S001 and S002 -> APP002 -> K001: 2 unique visits for 1 lease. Full matched sample: 6 visits / 3 leases.")
-
-
-def check_exceptions(db, published):
-    """The exception register must account for the raw rows that need attention."""
-    queries = {
-        "ambiguous_listing": "SELECT DISTINCT listing_id FROM candidate_links WHERE possibilities>1",
-        "unresolved_application_turn": "SELECT application_id FROM applications WHERE listing_id NOT IN (SELECT listing_id FROM clear_links)",
-        "after_cutoff": "SELECT event_id FROM posting_events, window WHERE date(event_at) > cutoff",
-        "repost": "SELECT event_id FROM posting_events, window WHERE event_type='repost' AND date(event_at)<=cutoff",
-        "no_publish_at_cutoff": "SELECT turn_id FROM observations WHERE posted IS NULL",
-        "prelisted": "SELECT turn_id FROM observations WHERE date(posted)<move_out_date",
-        "open_turn": "SELECT turn_id FROM observations WHERE start_date IS NULL",
-        "no_signed_lease": "SELECT showing_id FROM visits WHERE known_app IS NOT NULL AND lease_id IS NULL",
-        "unmatched_application": "SELECT showing_id FROM visits WHERE known_app IS NULL AND application_id IS NOT NULL",
-        "missing_application_id": "SELECT showing_id FROM visits WHERE application_id IS NULL",
-        "no_matched_showing": "SELECT lease_id FROM signings EXCEPT SELECT lease_id FROM visits WHERE lease_id IS NOT NULL",
-        "duplicate_export_row": "SELECT showing_id FROM repeated_showing",
-    }
-    expected = sorted((kind, key) for kind, sql in queries.items() for key in values(db, sql))
-    actual = sorted((row["kind"], row["record_id"]) for row in published["exceptions"])
-    equal("exception register", actual, expected)
-    equal("charge categories with the posted credit retained",
-          [tuple(r) for r in db.execute("SELECT category, SUM(cents) FROM eligible_fees GROUP BY category ORDER BY category")],
-          [("ancillary", 30000), ("billback", 15000)])
+def check_rebuild_and_boundary(output):
+    # Expected figures came from the SQLite reconstruction. Only this additional
+    # regression test executes the main builder against a changed input row.
+    build = runpy.run_path(str(ROOT / "build.py"))["build"]
+    equal(build(), output, "Fresh public builder output and staged results.json")
+    original_reader = build.__globals__["read_export"]
+    def temporary_records(name):
+        records = original_reader(name)
+        if name == "applications":
+            row = next(r for r in records if r["app_id"] == "A10")
+            row["approved"] = "2024-07-15"
+        if name == "turns":
+            row = next(r for r in records if r["turn_id"] == "T01")
+            row["move_out"] = "2025-01-26"
+        return records
+    with patch.dict(build.__globals__, {"read_export": temporary_records}):
+        changed = build()
+    same_day = next(t for t in changed["details"]["turns"] if t["turn_id"] == "T01")
+    equal(same_day["next_lease_id"], "L01", "Same-day same-unit lease selected")
+    equal(same_day["m2_days"], 0, "Published model same-day M2 gap")
+    def lease_details(result, lease_id):
+        return next(row for row in result["details"]["leases"] if row["lease_id"] == lease_id)
+    for result, lease_id, raw, used in ((changed, "L10", 299, 299),
+                                       (output, "L10", 300, 300), (output, "L11", 301, None)):
+        row = lease_details(result, lease_id)
+        equal(row["approval_to_signing_raw"], raw, "Published model unfiltered gap")
+        equal(row["m7_days"], used, f"Published model {raw}-day cutoff")
 
 
 def main():
-    db = read_exports()
-    try:
-        build_checks(db)
-        check_keys(db)
-        metrics, alternatives, occupied_fraction, faster_quartiles = recompute(db)
-        published = json.loads((ROOT / "results.json").read_text(encoding="utf-8"))
-        rows = published["metrics"]
-        equal("metric IDs and order", [m["id"] for m in rows], [f"M{i:02}" for i in range(1, 12)])
-        for row, (value, eligible, denominator) in zip(rows, metrics):
-            for field, expected in (("value", value), ("eligible", eligible), ("denominator", denominator)):
-                equal(f"{row['id']}.{field}", row[field], expected)
-        for row, p25 in zip(rows, faster_quartiles):
-            equal(f"{row['id']}.p25", row["p25"], p25)
-        for key, expected in alternatives.items():
-            equal(key, published["alternatives"][key], expected)
-        equal("direct sent intervals", published["alternatives"]["direct_sent_intervals"], 0)
-        equal("direct execution intervals", published["alternatives"]["direct_execution_intervals"], 0)
-        check_exceptions(db, published)
-        check_walkthroughs(db, published["traces"])
-        cells = workbook_values()
-        for i, (value, _, _) in enumerate(metrics):
-            ref = f"B{i + 8}"
-            equal(f"Baseline!{ref}", cells[ref], occupied_fraction if i == 8 else value)
-        equal("Baseline!B19 excluding billbacks", cells["B19"], alternatives["ancillary_excluding_billbacks"])
-        for i, p25 in enumerate(faster_quartiles):
-            equal(f"Baseline!D{i + 8}", cells[f"D{i + 8}"], p25)
-    finally:
-        db.close()
-    print("Passed: 9 CSV identity checks, cross-report matches and exceptions, 11 metrics and populations,")
-    print("all 8 faster quartiles, both alternative calculations, and 20 saved Excel formula results.")
-    print("This independently checks the saved workbook; it does not run Excel.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workbook", type=Path, default=ROOT / "leasing-benchmarks.xlsx",
+                        help="check a separately recalculated workbook against the same source CSVs")
+    args = parser.parse_args()
+    db = source_rows(read_sources())
+    expected, durations, windows, amounts = calculate(db)
+    output = json.loads((ROOT / "results.json").read_text(encoding="utf-8-sig"))
+    check_examples(db, windows, output)
+    verify_json(output, expected, durations, windows, amounts)
+    check_rebuild_and_boundary(output)
+    verify_book(args.workbook, expected, durations, amounts)
+    for i, result in expected.items():
+        print(f"PASS metric {i:02} | {result['value']:g}")
+    print("PASS all 11 metrics, source keys, eligible record counts, lower quartiles, comparison decisions and workbook formulas/caches")
+    print("PASS dual readiness dates, same-day lease start, missing posts, future-endpoint cap and 299/300/301-day proxy boundary")
+    for start, detail in windows.items():
+        print(f"{start} through {CUTOFF}: matched visits {', '.join(detail['matched'])}; "
+              f"fixed signed leases {', '.join(detail['signed'])}; "
+              f"{len(detail['matched'])}/{len(detail['signed'])} = {detail['ratio']:g}")
+    for (field, scope), values in amounts.items():
+        print(f"{field}, {scope} billbacks: {values['total']:.2f} / {expected[11]['eligible']} = {values['per_lease']:.2f}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+unit_id,snapshot_date,status
+U01,2025-06-30,occupied
+U02,2025-06-30,occupied
+U03,2025-06-30,occupied
+U04,2025-06-30,occupied
+U05,2025-06-30,vacant
+U06,2025-06-30,vacant
+U07,2025-06-30,vacant
+U08,2025-06-30,occupied
+U09,2025-06-30,offline
+U10,2025-06-30,occupied
+U11,2025-06-30,occupied
+U12,2025-06-30,occupied

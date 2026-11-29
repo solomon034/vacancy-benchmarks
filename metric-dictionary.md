@@ -1,133 +1,139 @@
 # Metric dictionary
 
-All records, current results and comparison figures are fictional. The reporting window is 2026-03-01 through 2026-05-31 inclusive. Timestamped events use UTC calendar dates. A same-day interval is zero. A missing event produces no interval. The median is the middle value. The faster quartile (P25) is the inclusive 25th percentile, interpolated between adjacent sorted durations. P25 describes the faster end of these durations. It is not calculated for proportions or money.
+All source rows, dates and results below are fictional. The private assignment is described only at the level needed to explain the methods. The demonstration defines its own units, cycle IDs and windows.
 
-Comparisons are illustrative. Agree on event definitions, eligible population and reporting period before drawing a performance conclusion.
+## 1. Days without revenue, all turns
 
-## M01 · Days without revenue, all turns
+How long had each turn lasted?
 
-One turnover in the reporting cohort. Match the turn and its next eligible lease. Use the documented revenue start when available, a disclosed lease-start proxy where needed, and elapsed days to the cutoff for an open turn.
+**Original assignment and calculation.** I combined move-outs and lease history for open and leased turns. The worksheet used move-in when present, then lease start, or the cutoff for an open turn. A recorded future endpoint could extend the historical interval past the reporting date.
 
-**In this example.** 19 days (7 of 7 turns). Documented revenue date where available, otherwise lease-start proxy. Includes elapsed open turns.
+**Fictional rule.** For move-outs in the six-month period, prefer recorded move-in to lease start. Stop at June 30 if the preferred date is later or missing. This is elapsed time against a date proxy. A planned date does not establish payment or future occupancy.
 
-**Comparability.** This mixes completed intervals and unfinished ages. An external comparison needs the same endpoint hierarchy and handling of open turns.
+**Result.** 31 days (Lower quartile 23 days · 9 of 9 turns).
 
-## M02 · Days without revenue, leased turns
+**Evidence that would improve the measure.** A dated revenue event and a choice between elapsed and forecast days.
 
-One leased turn. Match the move-out and next lease start for the same unit and vacancy cycle. Keep renewals separate. Use elapsed calendar days from move-out to start.
+## 2. Days without revenue, leased turns
 
-**In this example.** 19 days (4 of 7 turns). Move-out to next lease start for that unit and turn. A lease start can differ from revenue start.
+How long until the next lease started?
 
-**Comparability.** The historical endpoint was lease start. It stands in for first revenue if the intended definition is financial.
+**Original assignment and calculation.** The worksheet paired a move-out with the next lease start on the same unit. The saved pairs agree with the available unit histories. The original handling of ambiguous matches is undocumented.
 
-## M03 · Speed to listing
+**Fictional rule.** Find the next eligible same-unit lease start on or after move-out. Only starts reached by the cutoff contribute a duration. Show future starts separately. A start and a move-in can occur on different dates.
 
-One turn with an observed first public post. Find the listing cycle for the unit and turn. Follow the listing ID to its first website publish by cutoff. Subtract move-out. Flag a pre-listing and keep its signed interval. A repost does not replace the original event.
+**Result.** 29 days (Lower quartile 28 days · 5 of 9 turns).
 
-**In this example.** 3 days (5 of 7 turns). Same first-post rule as the example comparison; limited to observed first posts. Negative days mean pre-listing.
+**Evidence that would improve the measure.** A reliable unit identifier and the next lease’s effective date.
 
-**Comparability.** Comparable to an illustrative target with the same first-post and pre-listing rules. Missing or ambiguous matches reduce coverage.
+## 3. Speed to listing
 
-## M04 · Days on market
+How quickly was a home posted?
 
-One leased turn with an observed first post. Subtract the first public posting date from the matched lease start. Include only records with both events.
+**Original assignment and calculation.** The listing export did not contain all the website-post dates I needed. I recovered dates from audit history and recorded them in a manual lookup. The saved table cannot distinguish every original post from a repost on its own.
 
-**In this example.** 15 days (3 of 4 leased turns). First website post to lease start. Comparison depends on the endpoint and posting coverage.
+**Fictional rule.** Measure move-out to the first documented website post in the reporting period for the turn. A repost, a fallback date or no dated publication cannot establish the original post. Leave that duration out and report coverage.
 
-**Comparability.** An external benchmark ending at lease signing or removal of the listing measures a different interval.
+**Result.** 4 days (Lower quartile 2.5 days · 7 of 9 turns).
 
-## M05 · Rent-ready to revenue
+**Evidence that would improve the measure.** A publication history with dated first-post and repost events.
 
-One leased turn with both eligible dates. Compare the rent-ready field and the alternative availability field using the same revenue-endpoint rule. The workbook shows both calculations.
+## 4. Days on market
 
-**In this example.** 13.5 days (4 of 4 leased turns). Definition to resolve: assumes rent-ready-yes to documented revenue, otherwise lease start. Available-on is an alternative.
+How long from website post to lease start?
 
-**Comparability.** Definition to resolve. The delivery notes and a workbook formula referred to different fields. Neither should silently become the official start.
+**Original assignment and calculation.** The manual sheet used lease start minus the date posted to the website. Removal, signature and repost are different endpoints.
 
-## M06 · Speed to first applicant selection
+**Fictional rule.** Use the same first-post evidence as row 3, then require a qualifying lease start by the cutoff. A turn can qualify for speed to listing while still lacking a completed market interval.
 
-One matched listing cycle with a dated approval. Use the listing cycle start and the earliest approved application tied to that listing ID. A different application may go on to sign.
+**Result.** 25 days (Lower quartile 24 days · 5 of 9 turns).
 
-**In this example.** 9 days (5 of 7 turns). Listing-cycle start to earliest approved application. Ambiguous cycles are set aside.
+**Evidence that would improve the measure.** A first-publication date and a lease start tied to the same listing cycle.
 
-**Comparability.** Selection is represented by an approval. A different selection milestone or listing population changes the comparison.
+## 5. Rent-ready to revenue
 
-## M07 · Speed to lease sent
+Which date starts the readiness clock?
 
-One signed new lease paired with its own approved application. Subtract the winning application's approval date from the signing date. My original approval-to-signing calculation excluded gaps over 300 days. All four fictional gaps are between 2 and 4 days, so applying that rule here would exclude none.
+**Original assignment and calculation.** My delivered definition used Available On to Lease Start. The worksheet actually subtracted Rent Ready to Yes from Lease Start. The difference is the start field.
 
-**In this example.** 2 days (4 of 4 leased turns). Approval to signing for the signing application. No sent event; the requested interval remains unknown.
+**Fictional rule.** On identical pairs, calculate Available On to lease start and Ready Yes to lease start. Show both medians and lower quartiles. Neither field establishes when money was received. Leave the comparison blank.
 
-**Comparability.** The send time is unknown. To measure approval to send, record lease_sent_at on the same lease version.
+**Result.** 16 days · available to lease start (Lower quartile 14.75 days · 4 of 9 turns paired) / 18.5 days · ready flag to lease start (Lower quartile 16.75 days · 4 of 9 turns paired).
 
-## M08 · Speed to lease executed
+**Evidence that would improve the measure.** Agreement on whether the comparison starts at scheduled availability or confirmed readiness.
 
-One qualifying signed lease. Subtract its signing date from its start date. The interval shown is signed to lease start.
+## 6. Speed to first applicant selection
 
-**In this example.** 6.5 days (4 of 4 leased turns). Signed to lease start. Final execution timestamp unavailable; the intended interval remains unknown.
+When was the first approval recorded?
 
-**Comparability.** Execution status does not establish the time of the final signature. Define execution and capture the corresponding timestamp.
+**Original assignment and calculation.** The original sheet grouped by property, unit and lease start. It kept the earliest receipt and approval and the latest signature. Its duration used approval minus listing start. The formulas were shifted by four source rows, so the original summary does not establish every individual match.
 
-## M09 · Occupancy rate
+**Fictional rule.** Use a fictional turn/listing-cycle ID to find the first dated approval on that listing. This key is a demo decision. The first approved applicant can be different from the signer.
 
-One eligible unit on the reporting date. Divide occupied in-scope units by all in-scope units, including eligible vacancies. Identify offline or otherwise excluded inventory.
+**Result.** 20 days (Lower quartile 17 days · 6 of 9 turns).
 
-**In this example.** 57.1% (4 of 7 in-scope units). Same snapshot and rentable-unit definition as the fictional comparison; offline unit excluded.
+**Evidence that would improve the measure.** A persistent listing-cycle ID and an application-level approval history.
 
-**Comparability.** Direct under the same snapshot date, occupancy and inventory rules.
+## 7. Speed to lease sent
 
-## M10 · Showings per signed lease
+Can we measure approval to sending?
 
-Visits in the numerator; signed leases in the denominator. Use completed appointments. Collapse identical rows with the same showing ID, retain distinct visits, and match to eligible signed leases using rental application ID. Keep unmatched visits and leases visible.
+**Original assignment and calculation.** I used approval to signing as the available proxy. The original method excluded gaps over 300 days. The saved tab already contained a filtered population; its subtraction formula does not show the filter.
 
-**In this example.** 2 showings/lease (6 matched showings / 3 matched signed leases). Counts completed showings on the signing applications. Unmatched and unsigned applications are reported separately.
+**Fictional rule.** Use the signing applicant’s approval and the recorded signing date. Keep gaps from 0 through 300 days, inclusive. Show excluded gaps separately. A comparison to actual send time stays blank.
 
-**Comparability.** Comparable only when the matched population, time window, outcome and denominator are the same.
+**Result.** 4 days · approval to signing (Lower quartile 3 days · 7 of 8 leases).
 
-## M11 · Ancillary charges per lease
+**Evidence that would improve the measure.** A timestamp for the first lease sent to the applicant.
 
-Posted charge lines in the numerator; executed leases in the denominator. Map each charge to its general ledger classification. Retain eligible credits and calculate with and without billbacks using the same lease cohort and reporting window.
+## 8. Speed to lease executed
 
-**In this example.** $112.50 / $75.00 (9 charge entries / 4 executed leases). Posted charges with / without billbacks. Actual payment receipts and execution dates are unavailable.
+What does a signature prove?
 
-**Comparability.** This is a charges measure. A comparison to payments or recognized revenue requires an agreed accounting basis.
+**Original assignment and calculation.** My delivered definition used signing to lease start. One worksheet calculated signing to move-in. Another calculated approval to signing. The three intervals answer different questions.
 
-## Which turns feed the summary?
+**Fictional rule.** Label the displayed interval signed to lease start. Require both dates and a start reached by the cutoff. Without final execution time, leave the comparison blank.
 
-| Turn | All turns: calendar days | Evidence for the endpoint | Leased turns: move-out to lease start |
-| --- | ---: | --- | ---: |
-| T001 | 22 | documented revenue | 20 |
-| T002 | 14 | lease-start proxy | 14 |
-| T003 | 22 | documented revenue | 21 |
-| T004 | 18 | lease-start proxy | 18 |
-| T005 | 19 | open at cutoff | Open |
-| T006 | 7 | open at cutoff | Open |
-| T007 | 30 | open at cutoff | Open |
+**Result.** 6 days · signed to lease start (Lower quartile 5.5 days · 7 of 8 leases).
 
-## Source grain and matching
+**Evidence that would improve the measure.** A final execution timestamp separate from applicant signature, effective start and move-in.
 
-The listing export has no turn ID. In the fictional matching rule, the unit IDs must agree and the listing cycle must start between seven days before move-out and the turn end, inclusive. The cutoff caps an open turn. If two windows fit, neither match is used. L008 fits T003 and T007 and appears on the exceptions sheet. This seven-day window is a demo assumption.
+## 9. Occupancy
 
-Applications link to a listing by ID. A new lease links through its signing application to a listing and a turn; the lease unit must agree. U001 appears on two separate turns. An exact repeated showing ID is counted once; conflicting rows with the same ID stop the build. Missing application IDs and unknown application references remain visible.
+How much eligible inventory was occupied?
 
-M10 uses completed showings matched to signed new leases in the reporting window. M11 uses new leases signed in the window and marked executed on May 31. The precise date of execution is unknown. Filter charge posting dates to the same period, exclude rent, and use the same four leases in both variants. Billbacks are costs charged back to a resident. A GL code is an accounting category.
+**Original assignment and calculation.** I used a dashboard figure. The supporting records do not reconstruct its dated inventory or eligibility rules.
 
-- [turnovers.csv](data/turnovers.csv) · One turn per move-out, with unit ID and two readiness dates.
-- [listings.csv](data/listings.csv) · One listing cycle. Use the unit and event dates to resolve the vacancy cycle; a unit can turn more than once.
-- [posting_events.csv](data/posting_events.csv) · One timestamped action on a listing. A repost is a separate event.
-- [applications.csv](data/applications.csv) · One application ID with its listing, decision and available decision time.
-- [leases.csv](data/leases.csv) · One lease ID with unit, application when available, new or renewal flag, status, signing time and start date.
-- [showings.csv](data/showings.csv) · One exported appointment row with its outcome, listing, and the rental application ID when available. A showing ID can repeat in an export.
-- [occupancy.csv](data/occupancy.csv) · One unit at the reporting snapshot, including its in-scope flag and occupancy status.
-- [charges.csv](data/charges.csv) · One posted charge or credit, linked to a lease and a general ledger code.
-- [gl_mapping.csv](data/gl_mapping.csv) · One ledger code and its classification as rent, an ancillary charge or a billback.
+**Fictional rule.** On June 30, divide occupied units by occupied plus vacant units in the fictional snapshot. Offline units are outside the denominator. This population is a demo decision.
 
-## Proposed fields for the next reporting cycle
+**Result.** 72.7% occupied (8 occupied / 11 eligible units · June 30).
 
-- **First website post.** Website publishing history. When did this listing first become visible? Retain the original publication time and record each repost separately.
-- **Rent-ready.** Turnover sign-off. Who confirmed the home was ready for a tenant, and on what date? Keep the advertised availability date separately.
-- **Applicant selected.** Application decision history. When did the team select an applicant for this listing? Keep the listing ID and decision time.
-- **Lease sent.** Lease delivery history. How long after approval was the lease actually sent? Link delivery time to the application and lease version.
-- **Fully executed.** Signature completion history. When did the last required party sign? Capture that event alongside the first signature.
-- **Lease start.** Lease history. When did the new agreement take effect for this unit and turn?
-- **Revenue start.** Rent ledger. When did rent begin for this lease? Record the start of rent separately from the lease start and the first payment.
+**Evidence that would improve the measure.** A dated unit roster and the dashboard’s definition of eligible inventory.
+
+## 10. Showings to lease signed
+
+How many completed visits per signed lease?
+
+**Original assignment and calculation.** I described completed showings divided by unique signed leases matched through application IDs. The saved sheet instead used completed-showing rows from Last 6 Months and lease-key rows from Last 3 Months. The latter included repeated keys and rows without signing dates. The historical figure cannot verify a common-window ratio.
+
+**Fictional rule.** Use unique new leases signed April through June. Count completed visits in the same period matched to the signing application and turn, on or before signing. A lease with no matching visit stays in the denominator. Report unmatched visits separately. Track, with no numerical target.
+
+**Result.** 1.00 visits per signed lease (6 matched visits / 6 distinct signed leases).
+
+**Evidence that would improve the measure.** Comparable dates, a unique lease ID, the signer’s application ID and unmatched-record reporting.
+
+## 11. Ancillary charges per lease
+
+What was charged and recorded as paid per lease?
+
+**Original assignment and calculation.** The original workbook separately summarized charges and amounts recorded as paid, each with and without billbacks. It selected charge dates and divided by qualifying signed-date rows from a separate application extract. It did not join charges to unique executed leases.
+
+**Fictional rule.** For the April–June signed-lease cohort, select charge rows on those leases by charge date inside the quarter. Show four totals and divide each by all distinct signed leases in the cohort. Billbacks are separately classified amounts billed back. Paid stored on a charge row has no payment date. Track, with no numerical target.
+
+**Result.** $56.00 charged, with billbacks ($336.00 from 7 charges / 6 signed leases) / $40.00 charged, without ($240.00 from 4 charges / 6 signed leases) / $41.67 recorded paid, with billbacks ($250.00 from 7 charges / 6 signed leases) / $33.33 recorded paid, without ($200.00 from 4 charges / 6 signed leases).
+
+**Evidence that would improve the measure.** A persistent lease key, documented charge categories and dated payment allocations for a cash-receipts measure.
+
+## Shared conventions
+
+Calendar-day subtraction, with zero for the same day. The lower quartile uses linear interpolation at the 25% position (inclusive method). Missing dates stay missing. A duration with no eligible records has no median. A ratio with a zero denominator is undefined. Numerical benchmark targets are not supplied for this fictional business. Rows 5, 7 and 8 deliberately have no comparison. Rows 10 and 11 are tracking measures.

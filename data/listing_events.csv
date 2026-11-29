@@ -1,0 +1,13 @@
+event_id,turn_id,event_type,event_date
+E01,T01,first_post,2025-01-06
+E02,T02,first_post,2025-03-20
+E03,T03,first_post,2025-04-07
+E04,T03,repost,2025-04-09
+E05,T04,first_post,2025-05-06
+E06,T05,repost,2025-05-30
+E07,T06,first_post,2025-06-05
+E08,T07,first_post,2025-06-15
+E09,T07,repost,2025-06-21
+E10,T08,first_post,2025-02-07
+E11,T10,first_post,2024-07-05
+E12,T11,first_post,2024-07-06

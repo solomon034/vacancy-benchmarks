@@ -1,542 +1,1371 @@
 {
-  "period_start": "2026-03-01",
-  "cutoff": "2026-05-31",
+  "periods": {
+    "start": "2025-01-01",
+    "quarter_start": "2025-04-01",
+    "cutoff": "2025-06-30"
+  },
   "metrics": [
     {
-      "id": "M01",
-      "question": "Days without revenue, all turns",
-      "value": 19,
+      "id": 1,
+      "label": "Days without revenue, all turns",
+      "population": "Move-out dates in the six-month window. Stop at cutoff.",
       "unit": "days",
-      "current": "19 days",
-      "comparison": "21.5 days",
-      "coverage": "7 of 7 turns",
-      "interpretation": "Documented revenue date where available, otherwise lease-start proxy. Includes elapsed open turns.",
-      "eligible": 7,
-      "denominator": 7,
-      "p25": 16.0
+      "denominator": 9,
+      "value": 31.0,
+      "p25": 23.0,
+      "n": 9,
+      "comparison": null,
+      "series": {}
     },
     {
-      "id": "M02",
-      "question": "Days without revenue, leased turns",
-      "value": 19.0,
+      "id": 2,
+      "label": "Days without revenue, leased turns",
+      "population": "Move-out to the next new lease start reached for that unit.",
       "unit": "days",
-      "current": "19 days",
-      "comparison": "18 days",
-      "coverage": "4 of 7 turns",
-      "interpretation": "Move-out to next lease start for that unit and turn. A lease start can differ from revenue start.",
-      "eligible": 4,
-      "denominator": 7,
-      "p25": 17.0
+      "denominator": 9,
+      "value": 29.0,
+      "p25": 28.0,
+      "n": 5,
+      "comparison": null,
+      "series": {}
     },
     {
-      "id": "M03",
-      "question": "Speed to listing",
-      "value": 3,
+      "id": 3,
+      "label": "Speed to listing",
+      "population": "Move-out to first documented website post.",
       "unit": "days",
-      "current": "3 days",
-      "comparison": "4 days",
-      "coverage": "5 of 7 turns",
-      "interpretation": "Same first-post rule as the example comparison; limited to observed first posts. Negative days mean pre-listing.",
-      "eligible": 5,
-      "denominator": 7,
-      "p25": 3
+      "denominator": 9,
+      "value": 4.0,
+      "p25": 2.5,
+      "n": 7,
+      "comparison": null,
+      "series": {}
     },
     {
-      "id": "M04",
-      "question": "Days on market",
-      "value": 15,
+      "id": 4,
+      "label": "Days on market",
+      "population": "First documented website post to a lease start reached by cutoff.",
       "unit": "days",
-      "current": "15 days",
-      "comparison": "18 days",
-      "coverage": "3 of 4 leased turns",
-      "interpretation": "First website post to lease start. Comparison depends on the endpoint and posting coverage.",
-      "eligible": 3,
-      "denominator": 4,
-      "p25": 14.5
+      "denominator": 9,
+      "value": 25.0,
+      "p25": 24.0,
+      "n": 5,
+      "comparison": null,
+      "series": {}
     },
     {
-      "id": "M05",
-      "question": "Rent-ready to revenue",
-      "value": 13.5,
+      "id": 5,
+      "label": "Rent-ready to revenue",
+      "population": "Two possible starts on the same turns. Both end at lease start.",
       "unit": "days",
-      "current": "13.5 days",
-      "comparison": "Withheld",
-      "coverage": "4 of 4 leased turns",
-      "interpretation": "Definition to resolve: assumes rent-ready-yes to documented revenue, otherwise lease start. Available-on is an alternative.",
-      "eligible": 4,
-      "denominator": 4,
-      "p25": 12.0
-    },
-    {
-      "id": "M06",
-      "question": "Speed to first applicant selection",
-      "value": 9,
-      "unit": "days",
-      "current": "9 days",
-      "comparison": "9 days",
-      "coverage": "5 of 7 turns",
-      "interpretation": "Listing-cycle start to earliest approved application. Ambiguous cycles are set aside.",
-      "eligible": 5,
-      "denominator": 7,
-      "p25": 9
-    },
-    {
-      "id": "M07",
-      "question": "Speed to lease sent",
-      "value": 2.0,
-      "unit": "days",
-      "current": "2 days",
-      "comparison": "Withheld",
-      "coverage": "4 of 4 leased turns",
-      "interpretation": "Approval to signing for the signing application. No sent event; the requested interval remains unknown.",
-      "eligible": 4,
-      "denominator": 4,
-      "p25": 2.0
-    },
-    {
-      "id": "M08",
-      "question": "Speed to lease executed",
-      "value": 6.5,
-      "unit": "days",
-      "current": "6.5 days",
-      "comparison": "Withheld",
-      "coverage": "4 of 4 leased turns",
-      "interpretation": "Signed to lease start. Final execution timestamp unavailable; the intended interval remains unknown.",
-      "eligible": 4,
-      "denominator": 4,
-      "p25": 5.0
-    },
-    {
-      "id": "M09",
-      "question": "Occupancy rate",
-      "value": 57.1,
-      "unit": "%",
-      "current": "57.1%",
-      "comparison": "80%",
-      "coverage": "4 of 7 in-scope units",
-      "interpretation": "Same snapshot and rentable-unit definition as the fictional comparison; offline unit excluded.",
-      "eligible": 4,
-      "denominator": 7,
-      "p25": null
-    },
-    {
-      "id": "M10",
-      "question": "Showings per signed lease",
-      "value": 2.0,
-      "unit": "showings/lease",
-      "current": "2 showings/lease",
-      "comparison": "2.5 showings/lease",
-      "coverage": "6 matched showings / 3 matched signed leases",
-      "interpretation": "Counts completed showings on the signing applications. Unmatched and unsigned applications are reported separately.",
-      "eligible": 6,
-      "denominator": 3,
-      "p25": null
-    },
-    {
-      "id": "M11",
-      "question": "Ancillary charges per lease",
-      "value": 112.5,
-      "unit": "USD/lease",
-      "current": "$112.50 / $75.00",
-      "comparison": "$100 / $70",
-      "coverage": "9 charge entries / 4 executed leases",
-      "interpretation": "Posted charges with / without billbacks. Actual payment receipts and execution dates are unavailable.",
-      "eligible": 9,
-      "denominator": 4,
-      "p25": null
-    }
-  ],
-  "intervals": [
-    {
-      "turn_id": "T001",
-      "unit_id": "U001",
-      "lease_id": "K001",
-      "listing_id": "L001",
-      "endpoint_source": "documented revenue",
-      "all_days": 22,
-      "leased_days": 20,
-      "listing_days": 3,
-      "market_days": 17,
-      "ready_yes_days": 17,
-      "available_on_days": 18,
-      "selection_days": 8,
-      "approval_to_sign_days": 2,
-      "signed_to_start_days": 7
-    },
-    {
-      "turn_id": "T002",
-      "unit_id": "U002",
-      "lease_id": "K002",
-      "listing_id": "L002",
-      "endpoint_source": "lease-start proxy",
-      "all_days": 14,
-      "leased_days": 14,
-      "listing_days": -1,
-      "market_days": 15,
-      "ready_yes_days": 9,
-      "available_on_days": 12,
-      "selection_days": 10,
-      "approval_to_sign_days": 4,
-      "signed_to_start_days": 2
-    },
-    {
-      "turn_id": "T003",
-      "unit_id": "U003",
-      "lease_id": "K003",
-      "listing_id": "L003",
-      "endpoint_source": "documented revenue",
-      "all_days": 22,
-      "leased_days": 21,
-      "listing_days": null,
-      "market_days": null,
-      "ready_yes_days": 13,
-      "available_on_days": 16,
-      "selection_days": 9,
-      "approval_to_sign_days": 2,
-      "signed_to_start_days": 8
-    },
-    {
-      "turn_id": "T004",
-      "unit_id": "U001",
-      "lease_id": "K004",
-      "listing_id": "L004",
-      "endpoint_source": "lease-start proxy",
-      "all_days": 18,
-      "leased_days": 18,
-      "listing_days": 4,
-      "market_days": 14,
-      "ready_yes_days": 14,
-      "available_on_days": 13,
-      "selection_days": 9,
-      "approval_to_sign_days": 2,
-      "signed_to_start_days": 6
-    },
-    {
-      "turn_id": "T005",
-      "unit_id": "U004",
-      "lease_id": null,
-      "listing_id": "L005",
-      "endpoint_source": "open at cutoff",
-      "all_days": 19,
-      "leased_days": null,
-      "listing_days": 5,
-      "market_days": null,
-      "ready_yes_days": null,
-      "available_on_days": null,
-      "selection_days": 11,
-      "approval_to_sign_days": null,
-      "signed_to_start_days": null
-    },
-    {
-      "turn_id": "T006",
-      "unit_id": "U005",
-      "lease_id": null,
-      "listing_id": "L006",
-      "endpoint_source": "open at cutoff",
-      "all_days": 7,
-      "leased_days": null,
-      "listing_days": null,
-      "market_days": null,
-      "ready_yes_days": null,
-      "available_on_days": null,
-      "selection_days": null,
-      "approval_to_sign_days": null,
-      "signed_to_start_days": null
-    },
-    {
-      "turn_id": "T007",
-      "unit_id": "U003",
-      "lease_id": null,
-      "listing_id": "L007",
-      "endpoint_source": "open at cutoff",
-      "all_days": 30,
-      "leased_days": null,
-      "listing_days": 3,
-      "market_days": null,
-      "ready_yes_days": null,
-      "available_on_days": null,
-      "selection_days": null,
-      "approval_to_sign_days": null,
-      "signed_to_start_days": null
-    }
-  ],
-  "traces": {
-    "recover_event": {
-      "turn_id": "T001",
-      "unit_id": "U001",
-      "listing_id": "L001",
-      "move_out": "2026-03-01",
-      "first_publish": {
-        "event_id": "E001",
-        "listing_id": "L001",
-        "event_type": "publish",
-        "event_at": "2026-03-04T09:00:00Z"
-      },
-      "repost": {
-        "event_id": "E003",
-        "listing_id": "L001",
-        "event_type": "repost",
-        "event_at": "2026-03-07T10:00:00Z"
-      },
-      "first_post_days": 3,
-      "repost_days": 6,
-      "post_to_start_days": 17
-    },
-    "choose_proxy": {
-      "lease_id": "K002",
-      "application_id": "APP001",
-      "approved_at": "2026-04-03T14:00:00Z",
-      "signed_at": "2026-04-07T15:30:00Z",
-      "approval_to_sign_days": 4,
-      "sent_at": null,
-      "direct_days": null,
-      "hypothetical_sent_date": "2026-04-04",
-      "hypothetical_direct_days": 1
-    },
-    "connect_reports": {
-      "lease_id": "K001",
-      "application_id": "APP002",
-      "showing_ids": [
-        "S001",
-        "S002"
-      ],
-      "matched_showings": 6,
-      "distinct_matched_leases": 3,
-      "all_signed_leases": 4,
-      "repeated_showing_ids": [
-        "S002"
-      ],
-      "unmatched_leases": [
-        "K004"
-      ],
-      "unmatched": [
-        {
-          "showing_id": "S007",
-          "application_id": "APP005",
-          "lease_id": null,
-          "outcome": "no_signed_lease"
+      "denominator": 9,
+      "value": 18.5,
+      "p25": 16.75,
+      "n": 4,
+      "comparison": null,
+      "series": {
+        "ready_yes": {
+          "value": 18.5,
+          "p25": 16.75,
+          "n": 4
         },
-        {
-          "showing_id": "S008",
-          "application_id": "APP999",
-          "lease_id": null,
-          "outcome": "unmatched_application"
-        },
-        {
-          "showing_id": "S010",
-          "application_id": "",
-          "lease_id": null,
-          "outcome": "missing_application_id"
+        "available_on": {
+          "value": 16.0,
+          "p25": 14.75,
+          "n": 4
         }
-      ]
-    }
-  },
-  "alternatives": {
-    "available_on_days": 14.5,
-    "available_on_p25": 12.75,
-    "ancillary_excluding_billbacks": 75.0,
-    "direct_sent_intervals": 0,
-    "direct_execution_intervals": 0
-  },
-  "charges": {
-    "ancillary": 300.0,
-    "billbacks": 150.0,
-    "with_billbacks": 450.0,
-    "executed_lease_ids": [
-      "K001",
-      "K002",
-      "K003",
-      "K004"
-    ]
-  },
-  "listing_matches": [
-    {
-      "listing_id": "L001",
-      "candidate_turns": [
-        "T001"
-      ]
+      }
     },
     {
-      "listing_id": "L002",
-      "candidate_turns": [
-        "T002"
-      ]
+      "id": 6,
+      "label": "Speed to first applicant selection",
+      "population": "Listing start to earliest recorded approval on that cycle.",
+      "unit": "days",
+      "denominator": 9,
+      "value": 20.0,
+      "p25": 17.0,
+      "n": 6,
+      "comparison": null,
+      "series": {}
     },
     {
-      "listing_id": "L003",
-      "candidate_turns": [
-        "T003"
-      ]
+      "id": 7,
+      "label": "Approval to signing",
+      "population": "New signed leases. Include the signer's approval-to-signing gap from 0 to 300 days.",
+      "unit": "days",
+      "denominator": 8,
+      "value": 4.0,
+      "p25": 3.0,
+      "n": 7,
+      "comparison": null,
+      "series": {}
     },
     {
-      "listing_id": "L004",
-      "candidate_turns": [
-        "T004"
-      ]
+      "id": 8,
+      "label": "Signed to lease start",
+      "population": "New signed leases with a start reached by cutoff.",
+      "unit": "days",
+      "denominator": 8,
+      "value": 6.0,
+      "p25": 5.5,
+      "n": 7,
+      "comparison": null,
+      "series": {}
     },
     {
-      "listing_id": "L005",
-      "candidate_turns": [
-        "T005"
-      ]
+      "id": 9,
+      "label": "Occupancy",
+      "population": "Occupied units divided by occupied and vacant units on the cutoff date.",
+      "unit": "%",
+      "denominator": 11,
+      "value": 72.73,
+      "p25": null,
+      "n": 8,
+      "comparison": null,
+      "series": {}
     },
     {
-      "listing_id": "L006",
-      "candidate_turns": [
-        "T006"
-      ]
+      "id": 10,
+      "label": "Showings per signed lease",
+      "population": "Completed visits matched to new leases signed in the quarter.",
+      "unit": "showings/lease",
+      "denominator": 6,
+      "value": 1.0,
+      "p25": null,
+      "n": 6,
+      "comparison": "Track",
+      "series": {}
     },
     {
-      "listing_id": "L007",
-      "candidate_turns": [
-        "T007"
-      ]
-    },
-    {
-      "listing_id": "L008",
-      "candidate_turns": [
-        "T003",
-        "T007"
-      ]
-    }
-  ],
-  "showing_matches": [
-    {
-      "showing_id": "S001",
-      "application_id": "APP002",
-      "lease_id": "K001",
-      "outcome": "matched"
-    },
-    {
-      "showing_id": "S002",
-      "application_id": "APP002",
-      "lease_id": "K001",
-      "outcome": "matched"
-    },
-    {
-      "showing_id": "S003",
-      "application_id": "APP001",
-      "lease_id": "K002",
-      "outcome": "matched"
-    },
-    {
-      "showing_id": "S004",
-      "application_id": "APP003",
-      "lease_id": "K003",
-      "outcome": "matched"
-    },
-    {
-      "showing_id": "S005",
-      "application_id": "APP003",
-      "lease_id": "K003",
-      "outcome": "matched"
-    },
-    {
-      "showing_id": "S006",
-      "application_id": "APP003",
-      "lease_id": "K003",
-      "outcome": "matched"
-    },
-    {
-      "showing_id": "S007",
-      "application_id": "APP005",
-      "lease_id": null,
-      "outcome": "no_signed_lease"
-    },
-    {
-      "showing_id": "S008",
-      "application_id": "APP999",
-      "lease_id": null,
-      "outcome": "unmatched_application"
-    },
-    {
-      "showing_id": "S009",
-      "application_id": "APP004",
-      "lease_id": null,
-      "outcome": "not_completed"
-    },
-    {
-      "showing_id": "S010",
-      "application_id": "",
-      "lease_id": null,
-      "outcome": "missing_application_id"
+      "id": 11,
+      "label": "Ancillary charges per lease",
+      "population": "Charge dates in the quarter, restricted to the same new signed leases.",
+      "unit": "USD/lease",
+      "denominator": 6,
+      "value": 56.0,
+      "p25": null,
+      "n": 7,
+      "comparison": "Track",
+      "series": {
+        "charged_all": {
+          "total": 336.0,
+          "value": 56.0,
+          "n": 6,
+          "p25": null,
+          "charge_ids": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        "charged_ex_billbacks": {
+          "total": 240.0,
+          "value": 40.0,
+          "n": 6,
+          "p25": null,
+          "charge_ids": [
+            "C01",
+            "C02",
+            "C04",
+            "C06"
+          ]
+        },
+        "paid_all": {
+          "total": 250.0,
+          "value": 41.67,
+          "n": 6,
+          "p25": null,
+          "charge_ids": [
+            "C01",
+            "C02",
+            "C03",
+            "C04",
+            "C05",
+            "C06",
+            "C07"
+          ]
+        },
+        "paid_ex_billbacks": {
+          "total": 200.0,
+          "value": 33.33,
+          "n": 6,
+          "p25": null,
+          "charge_ids": [
+            "C01",
+            "C02",
+            "C04",
+            "C06"
+          ]
+        }
+      }
     }
   ],
-  "exceptions": [
-    {
-      "kind": "ambiguous_listing",
-      "record_id": "L008",
-      "note": "Turn candidates: T003, T007. Excluded from turn-based results."
-    },
-    {
-      "kind": "repost",
-      "record_id": "E003",
-      "note": "T001: a repost does not start a new marketing period."
-    },
-    {
-      "kind": "after_cutoff",
-      "record_id": "E007",
-      "note": "T006: event occurred after the reporting date."
-    },
-    {
-      "kind": "unresolved_application_turn",
-      "record_id": "APP008",
-      "note": "Listing has no unique turn match."
-    },
-    {
-      "kind": "prelisted",
-      "record_id": "T002",
-      "note": "First website post preceded move-out. Retain the signed day difference."
-    },
-    {
-      "kind": "no_publish_at_cutoff",
-      "record_id": "T003",
-      "note": "Excluded from posting-dependent intervals. No first publish at the cutoff."
-    },
-    {
-      "kind": "open_turn",
-      "record_id": "T005",
-      "note": "Elapsed days through May 31; no completed move-out-to-start interval."
-    },
-    {
-      "kind": "no_publish_at_cutoff",
-      "record_id": "T006",
-      "note": "Excluded from posting-dependent intervals. No first publish at the cutoff."
-    },
-    {
-      "kind": "open_turn",
-      "record_id": "T006",
-      "note": "Elapsed days through May 31; no completed move-out-to-start interval."
-    },
-    {
-      "kind": "open_turn",
-      "record_id": "T007",
-      "note": "Elapsed days through May 31; no completed move-out-to-start interval."
-    },
-    {
-      "kind": "duplicate_export_row",
-      "record_id": "S002",
-      "note": "The same appointment ID and all fields repeat. Count once."
-    },
-    {
-      "kind": "no_signed_lease",
-      "record_id": "S007",
-      "note": "Application APP005 exists but has no eligible signed lease."
-    },
-    {
-      "kind": "unmatched_application",
-      "record_id": "S008",
-      "note": "Application APP999 is missing from the application export."
-    },
-    {
-      "kind": "missing_application_id",
-      "record_id": "S010",
-      "note": "Completed showing lacks an application ID; no inferred match."
-    },
-    {
-      "kind": "no_matched_showing",
-      "record_id": "K004",
-      "note": "Signed lease has no matched completed showing; excluded from the matched ratio."
+  "details": {
+    "turns": [
+      {
+        "turn_id": "T01",
+        "unit_id": "U01",
+        "move_out": "2025-01-04",
+        "available_on": "2025-01-12",
+        "ready_yes": "2025-01-10",
+        "listing_start": "2025-01-05",
+        "fallback_post_date": "2025-01-05",
+        "lease_id": "L01",
+        "signer_app_id": "A02",
+        "lease_start": "2025-01-26",
+        "move_in": "2025-01-27",
+        "recorded_endpoint": "2025-01-27",
+        "endpoint_source": "move_in",
+        "future_endpoint": false,
+        "elapsed_endpoint": "2025-01-27",
+        "m1_days": 23,
+        "next_lease_id": "L01",
+        "next_lease_start": "2025-01-26",
+        "m2_days": 22,
+        "first_post": "2025-01-06",
+        "first_post_event_id": "E01",
+        "reposts": [],
+        "m3_days": 2,
+        "m4_days": 20,
+        "m5_available_days": 14,
+        "m5_ready_days": 16,
+        "first_approval": "2025-01-12",
+        "first_approved_app_id": "A01",
+        "m6_days": 7
+      },
+      {
+        "turn_id": "T02",
+        "unit_id": "U02",
+        "move_out": "2025-03-18",
+        "available_on": "2025-04-01",
+        "ready_yes": "2025-03-28",
+        "listing_start": "2025-03-19",
+        "fallback_post_date": "2025-03-19",
+        "lease_id": "L02",
+        "signer_app_id": "A03",
+        "lease_start": "2025-04-19",
+        "move_in": "2025-04-20",
+        "recorded_endpoint": "2025-04-20",
+        "endpoint_source": "move_in",
+        "future_endpoint": false,
+        "elapsed_endpoint": "2025-04-20",
+        "m1_days": 33,
+        "next_lease_id": "L02",
+        "next_lease_start": "2025-04-19",
+        "m2_days": 32,
+        "first_post": "2025-03-20",
+        "first_post_event_id": "E02",
+        "reposts": [],
+        "m3_days": 2,
+        "m4_days": 30,
+        "m5_available_days": 18,
+        "m5_ready_days": 22,
+        "first_approval": "2025-04-10",
+        "first_approved_app_id": "A03",
+        "m6_days": 22
+      },
+      {
+        "turn_id": "T03",
+        "unit_id": "U03",
+        "move_out": "2025-04-02",
+        "available_on": "2025-04-16",
+        "ready_yes": "2025-04-14",
+        "listing_start": "2025-04-04",
+        "fallback_post_date": "2025-04-04",
+        "lease_id": "L03",
+        "signer_app_id": "A04",
+        "lease_start": "2025-05-01",
+        "move_in": "2025-05-03",
+        "recorded_endpoint": "2025-05-03",
+        "endpoint_source": "move_in",
+        "future_endpoint": false,
+        "elapsed_endpoint": "2025-05-03",
+        "m1_days": 31,
+        "next_lease_id": "L03",
+        "next_lease_start": "2025-05-01",
+        "m2_days": 29,
+        "first_post": "2025-04-07",
+        "first_post_event_id": "E03",
+        "reposts": [
+          {
+            "event_id": "E04",
+            "turn_id": "T03",
+            "event_type": "repost",
+            "event_date": "2025-04-09"
+          }
+        ],
+        "m3_days": 5,
+        "m4_days": 24,
+        "m5_available_days": 15,
+        "m5_ready_days": 17,
+        "first_approval": "2025-04-24",
+        "first_approved_app_id": "A04",
+        "m6_days": 20
+      },
+      {
+        "turn_id": "T04",
+        "unit_id": "U04",
+        "move_out": "2025-05-01",
+        "available_on": "2025-05-19",
+        "ready_yes": "2025-05-16",
+        "listing_start": "2025-05-03",
+        "fallback_post_date": "2025-05-03",
+        "lease_id": "L04",
+        "signer_app_id": "A05",
+        "lease_start": "2025-06-05",
+        "move_in": "",
+        "recorded_endpoint": "2025-06-05",
+        "endpoint_source": "lease_start",
+        "future_endpoint": false,
+        "elapsed_endpoint": "2025-06-05",
+        "m1_days": 35,
+        "next_lease_id": "L04",
+        "next_lease_start": "2025-06-05",
+        "m2_days": 35,
+        "first_post": "2025-05-06",
+        "first_post_event_id": "E05",
+        "reposts": [],
+        "m3_days": 5,
+        "m4_days": 30,
+        "m5_available_days": 17,
+        "m5_ready_days": 20,
+        "first_approval": "2025-05-26",
+        "first_approved_app_id": "A05",
+        "m6_days": 23
+      },
+      {
+        "turn_id": "T05",
+        "unit_id": "U05",
+        "move_out": "2025-05-20",
+        "available_on": "2025-06-07",
+        "ready_yes": "",
+        "listing_start": "2025-05-23",
+        "fallback_post_date": "2025-05-24",
+        "lease_id": "",
+        "signer_app_id": "",
+        "lease_start": "",
+        "move_in": "",
+        "recorded_endpoint": "",
+        "endpoint_source": "open_at_cutoff",
+        "future_endpoint": false,
+        "elapsed_endpoint": "2025-06-30",
+        "m1_days": 41,
+        "next_lease_id": "",
+        "next_lease_start": "",
+        "m2_days": null,
+        "first_post": "",
+        "first_post_event_id": "",
+        "reposts": [
+          {
+            "event_id": "E06",
+            "turn_id": "T05",
+            "event_type": "repost",
+            "event_date": "2025-05-30"
+          }
+        ],
+        "m3_days": null,
+        "m4_days": null,
+        "m5_available_days": null,
+        "m5_ready_days": null,
+        "first_approval": "",
+        "first_approved_app_id": "",
+        "m6_days": null
+      },
+      {
+        "turn_id": "T06",
+        "unit_id": "U06",
+        "move_out": "2025-06-01",
+        "available_on": "2025-06-22",
+        "ready_yes": "2025-06-20",
+        "listing_start": "2025-06-03",
+        "fallback_post_date": "2025-06-03",
+        "lease_id": "L06",
+        "signer_app_id": "A07",
+        "lease_start": "2025-07-12",
+        "move_in": "",
+        "recorded_endpoint": "2025-07-12",
+        "endpoint_source": "lease_start",
+        "future_endpoint": true,
+        "elapsed_endpoint": "2025-06-30",
+        "m1_days": 29,
+        "next_lease_id": "L06",
+        "next_lease_start": "2025-07-12",
+        "m2_days": null,
+        "first_post": "2025-06-05",
+        "first_post_event_id": "E07",
+        "reposts": [],
+        "m3_days": 4,
+        "m4_days": null,
+        "m5_available_days": null,
+        "m5_ready_days": null,
+        "first_approval": "2025-06-23",
+        "first_approved_app_id": "A07",
+        "m6_days": 20
+      },
+      {
+        "turn_id": "T07",
+        "unit_id": "U07",
+        "move_out": "2025-06-10",
+        "available_on": "2025-06-25",
+        "ready_yes": "2025-06-22",
+        "listing_start": "2025-06-12",
+        "fallback_post_date": "",
+        "lease_id": "",
+        "signer_app_id": "",
+        "lease_start": "",
+        "move_in": "",
+        "recorded_endpoint": "",
+        "endpoint_source": "open_at_cutoff",
+        "future_endpoint": false,
+        "elapsed_endpoint": "2025-06-30",
+        "m1_days": 20,
+        "next_lease_id": "",
+        "next_lease_start": "",
+        "m2_days": null,
+        "first_post": "2025-06-15",
+        "first_post_event_id": "E08",
+        "reposts": [
+          {
+            "event_id": "E09",
+            "turn_id": "T07",
+            "event_type": "repost",
+            "event_date": "2025-06-21"
+          }
+        ],
+        "m3_days": 5,
+        "m4_days": null,
+        "m5_available_days": null,
+        "m5_ready_days": null,
+        "first_approval": "",
+        "first_approved_app_id": "",
+        "m6_days": null
+      },
+      {
+        "turn_id": "T08",
+        "unit_id": "U08",
+        "move_out": "2025-02-04",
+        "available_on": "",
+        "ready_yes": "2025-02-19",
+        "listing_start": "2025-02-06",
+        "fallback_post_date": "2025-02-06",
+        "lease_id": "L08",
+        "signer_app_id": "A09",
+        "lease_start": "2025-03-04",
+        "move_in": "2025-03-07",
+        "recorded_endpoint": "2025-03-07",
+        "endpoint_source": "move_in",
+        "future_endpoint": false,
+        "elapsed_endpoint": "2025-03-07",
+        "m1_days": 31,
+        "next_lease_id": "L08",
+        "next_lease_start": "2025-03-04",
+        "m2_days": 28,
+        "first_post": "2025-02-07",
+        "first_post_event_id": "E10",
+        "reposts": [],
+        "m3_days": 3,
+        "m4_days": 25,
+        "m5_available_days": null,
+        "m5_ready_days": null,
+        "first_approval": "2025-02-22",
+        "first_approved_app_id": "A09",
+        "m6_days": 16
+      },
+      {
+        "turn_id": "T09",
+        "unit_id": "U09",
+        "move_out": "2025-06-22",
+        "available_on": "2025-07-09",
+        "ready_yes": "",
+        "listing_start": "2025-06-24",
+        "fallback_post_date": "2025-06-25",
+        "lease_id": "",
+        "signer_app_id": "",
+        "lease_start": "",
+        "move_in": "",
+        "recorded_endpoint": "",
+        "endpoint_source": "open_at_cutoff",
+        "future_endpoint": false,
+        "elapsed_endpoint": "2025-06-30",
+        "m1_days": 8,
+        "next_lease_id": "",
+        "next_lease_start": "",
+        "m2_days": null,
+        "first_post": "",
+        "first_post_event_id": "",
+        "reposts": [],
+        "m3_days": null,
+        "m4_days": null,
+        "m5_available_days": null,
+        "m5_ready_days": null,
+        "first_approval": "",
+        "first_approved_app_id": "",
+        "m6_days": null
+      }
+    ],
+    "applications": [
+      {
+        "app_id": "A01",
+        "turn_id": "T01",
+        "received": "2025-01-08",
+        "approved": "2025-01-12",
+        "status": "withdrawn",
+        "converted_on": ""
+      },
+      {
+        "app_id": "A02",
+        "turn_id": "T01",
+        "received": "2025-01-11",
+        "approved": "2025-01-15",
+        "status": "tenant",
+        "converted_on": "2025-01-21"
+      },
+      {
+        "app_id": "A03",
+        "turn_id": "T02",
+        "received": "2025-04-05",
+        "approved": "2025-04-10",
+        "status": "tenant",
+        "converted_on": "2025-04-15"
+      },
+      {
+        "app_id": "A04",
+        "turn_id": "T03",
+        "received": "2025-04-15",
+        "approved": "2025-04-24",
+        "status": "tenant",
+        "converted_on": "2025-04-29"
+      },
+      {
+        "app_id": "A05",
+        "turn_id": "T04",
+        "received": "2025-05-21",
+        "approved": "2025-05-26",
+        "status": "tenant",
+        "converted_on": "2025-05-30"
+      },
+      {
+        "app_id": "A06",
+        "turn_id": "T05",
+        "received": "2025-05-27",
+        "approved": "",
+        "status": "tenant",
+        "converted_on": ""
+      },
+      {
+        "app_id": "A07",
+        "turn_id": "T06",
+        "received": "2025-06-17",
+        "approved": "2025-06-23",
+        "status": "approved",
+        "converted_on": ""
+      },
+      {
+        "app_id": "A08",
+        "turn_id": "T07",
+        "received": "2025-06-23",
+        "approved": "",
+        "status": "pending",
+        "converted_on": ""
+      },
+      {
+        "app_id": "A09",
+        "turn_id": "T08",
+        "received": "2025-02-15",
+        "approved": "2025-02-22",
+        "status": "tenant",
+        "converted_on": "2025-03-01"
+      },
+      {
+        "app_id": "A10",
+        "turn_id": "T10",
+        "received": "2024-07-10",
+        "approved": "2024-07-14",
+        "status": "tenant",
+        "converted_on": "2025-05-13"
+      },
+      {
+        "app_id": "A11",
+        "turn_id": "T11",
+        "received": "2024-07-11",
+        "approved": "2024-07-15",
+        "status": "tenant",
+        "converted_on": "2025-05-14"
+      }
+    ],
+    "leases": [
+      {
+        "lease_id": "L01",
+        "unit_id": "U01",
+        "turn_id": "T01",
+        "app_id": "A02",
+        "signed_on": "2025-01-20",
+        "lease_start": "2025-01-26",
+        "move_in": "2025-01-27",
+        "lease_type": "new",
+        "approved": "2025-01-15",
+        "approval_to_signing_raw": 5,
+        "m7_days": 5,
+        "m7_status": "included",
+        "m8_days": 6
+      },
+      {
+        "lease_id": "L02",
+        "unit_id": "U02",
+        "turn_id": "T02",
+        "app_id": "A03",
+        "signed_on": "2025-04-13",
+        "lease_start": "2025-04-19",
+        "move_in": "2025-04-20",
+        "lease_type": "new",
+        "approved": "2025-04-10",
+        "approval_to_signing_raw": 3,
+        "m7_days": 3,
+        "m7_status": "included",
+        "m8_days": 6
+      },
+      {
+        "lease_id": "L03",
+        "unit_id": "U03",
+        "turn_id": "T03",
+        "app_id": "A04",
+        "signed_on": "2025-04-28",
+        "lease_start": "2025-05-01",
+        "move_in": "2025-05-03",
+        "lease_type": "new",
+        "approved": "2025-04-24",
+        "approval_to_signing_raw": 4,
+        "m7_days": 4,
+        "m7_status": "included",
+        "m8_days": 3
+      },
+      {
+        "lease_id": "L04",
+        "unit_id": "U04",
+        "turn_id": "T04",
+        "app_id": "A05",
+        "signed_on": "2025-05-29",
+        "lease_start": "2025-06-05",
+        "move_in": "",
+        "lease_type": "new",
+        "approved": "2025-05-26",
+        "approval_to_signing_raw": 3,
+        "m7_days": 3,
+        "m7_status": "included",
+        "m8_days": 7
+      },
+      {
+        "lease_id": "L06",
+        "unit_id": "U06",
+        "turn_id": "T06",
+        "app_id": "A07",
+        "signed_on": "2025-06-26",
+        "lease_start": "2025-07-12",
+        "move_in": "",
+        "lease_type": "new",
+        "approved": "2025-06-23",
+        "approval_to_signing_raw": 3,
+        "m7_days": 3,
+        "m7_status": "included",
+        "m8_days": null
+      },
+      {
+        "lease_id": "L08",
+        "unit_id": "U08",
+        "turn_id": "T08",
+        "app_id": "A09",
+        "signed_on": "2025-02-27",
+        "lease_start": "2025-03-04",
+        "move_in": "2025-03-07",
+        "lease_type": "new",
+        "approved": "2025-02-22",
+        "approval_to_signing_raw": 5,
+        "m7_days": 5,
+        "m7_status": "included",
+        "m8_days": 5
+      },
+      {
+        "lease_id": "L10",
+        "unit_id": "U10",
+        "turn_id": "T10",
+        "app_id": "A10",
+        "signed_on": "2025-05-10",
+        "lease_start": "2025-05-18",
+        "move_in": "2025-05-20",
+        "lease_type": "new",
+        "approved": "2024-07-14",
+        "approval_to_signing_raw": 300,
+        "m7_days": 300,
+        "m7_status": "included",
+        "m8_days": 8
+      },
+      {
+        "lease_id": "L11",
+        "unit_id": "U11",
+        "turn_id": "T11",
+        "app_id": "A11",
+        "signed_on": "2025-05-12",
+        "lease_start": "2025-05-20",
+        "move_in": "2025-05-21",
+        "lease_type": "new",
+        "approved": "2024-07-15",
+        "approval_to_signing_raw": 301,
+        "m7_days": null,
+        "m7_status": "over 300 days",
+        "m8_days": 8
+      }
+    ],
+    "showings": [
+      {
+        "showing_id": "S01",
+        "app_id": "A03",
+        "turn_id": "T02",
+        "showing_date": "2025-03-25",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S02",
+        "app_id": "A03",
+        "turn_id": "T02",
+        "showing_date": "2025-03-30",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S03",
+        "app_id": "A03",
+        "turn_id": "T02",
+        "showing_date": "2025-04-01",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S04",
+        "app_id": "A04",
+        "turn_id": "T03",
+        "showing_date": "2025-04-10",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S05",
+        "app_id": "A04",
+        "turn_id": "T03",
+        "showing_date": "2025-04-12",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S06",
+        "app_id": "A07",
+        "turn_id": "T06",
+        "showing_date": "2025-06-11",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S07",
+        "app_id": "A10",
+        "turn_id": "T10",
+        "showing_date": "2025-03-14",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S08",
+        "app_id": "A10",
+        "turn_id": "T10",
+        "showing_date": "2025-05-02",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S09",
+        "app_id": "A11",
+        "turn_id": "T11",
+        "showing_date": "2025-05-06",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S10",
+        "app_id": "A06",
+        "turn_id": "T05",
+        "showing_date": "2025-05-26",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S11",
+        "app_id": "",
+        "turn_id": "T07",
+        "showing_date": "2025-06-20",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S12",
+        "app_id": "A07",
+        "turn_id": "T06",
+        "showing_date": "2025-06-06",
+        "status": "canceled"
+      },
+      {
+        "showing_id": "S13",
+        "app_id": "A08",
+        "turn_id": "T07",
+        "showing_date": "2025-06-21",
+        "status": "no_show"
+      },
+      {
+        "showing_id": "S14",
+        "app_id": "A01",
+        "turn_id": "T01",
+        "showing_date": "2025-01-07",
+        "status": "completed"
+      },
+      {
+        "showing_id": "S15",
+        "app_id": "A09",
+        "turn_id": "T08",
+        "showing_date": "2025-02-11",
+        "status": "completed"
+      }
+    ],
+    "occupancy": [
+      {
+        "unit_id": "U01",
+        "snapshot_date": "2025-06-30",
+        "status": "occupied"
+      },
+      {
+        "unit_id": "U02",
+        "snapshot_date": "2025-06-30",
+        "status": "occupied"
+      },
+      {
+        "unit_id": "U03",
+        "snapshot_date": "2025-06-30",
+        "status": "occupied"
+      },
+      {
+        "unit_id": "U04",
+        "snapshot_date": "2025-06-30",
+        "status": "occupied"
+      },
+      {
+        "unit_id": "U05",
+        "snapshot_date": "2025-06-30",
+        "status": "vacant"
+      },
+      {
+        "unit_id": "U06",
+        "snapshot_date": "2025-06-30",
+        "status": "vacant"
+      },
+      {
+        "unit_id": "U07",
+        "snapshot_date": "2025-06-30",
+        "status": "vacant"
+      },
+      {
+        "unit_id": "U08",
+        "snapshot_date": "2025-06-30",
+        "status": "occupied"
+      },
+      {
+        "unit_id": "U09",
+        "snapshot_date": "2025-06-30",
+        "status": "offline"
+      },
+      {
+        "unit_id": "U10",
+        "snapshot_date": "2025-06-30",
+        "status": "occupied"
+      },
+      {
+        "unit_id": "U11",
+        "snapshot_date": "2025-06-30",
+        "status": "occupied"
+      },
+      {
+        "unit_id": "U12",
+        "snapshot_date": "2025-06-30",
+        "status": "occupied"
+      }
+    ],
+    "charges": [
+      {
+        "charge_id": "C01",
+        "lease_id": "L02",
+        "charge_date": "2025-04-13",
+        "category": "ancillary",
+        "charged": "55.00",
+        "paid": "50.00",
+        "reason": "included"
+      },
+      {
+        "charge_id": "C02",
+        "lease_id": "L03",
+        "charge_date": "2025-04-28",
+        "category": "ancillary",
+        "charged": "80.00",
+        "paid": "65.00",
+        "reason": "included"
+      },
+      {
+        "charge_id": "C03",
+        "lease_id": "L03",
+        "charge_date": "2025-05-03",
+        "category": "billback",
+        "charged": "34.00",
+        "paid": "20.00",
+        "reason": "included"
+      },
+      {
+        "charge_id": "C04",
+        "lease_id": "L04",
+        "charge_date": "2025-05-29",
+        "category": "ancillary",
+        "charged": "45.00",
+        "paid": "45.00",
+        "reason": "included"
+      },
+      {
+        "charge_id": "C05",
+        "lease_id": "L10",
+        "charge_date": "2025-05-18",
+        "category": "billback",
+        "charged": "42.00",
+        "paid": "30.00",
+        "reason": "included"
+      },
+      {
+        "charge_id": "C06",
+        "lease_id": "L11",
+        "charge_date": "2025-05-20",
+        "category": "ancillary",
+        "charged": "60.00",
+        "paid": "40.00",
+        "reason": "included"
+      },
+      {
+        "charge_id": "C07",
+        "lease_id": "L06",
+        "charge_date": "2025-06-30",
+        "category": "billback",
+        "charged": "20.00",
+        "paid": "0.00",
+        "reason": "included"
+      },
+      {
+        "charge_id": "C08",
+        "lease_id": "L01",
+        "charge_date": "2025-04-02",
+        "category": "ancillary",
+        "charged": "32.00",
+        "paid": "30.00",
+        "reason": "lease outside signed cohort"
+      },
+      {
+        "charge_id": "C09",
+        "lease_id": "L03",
+        "charge_date": "2025-07-02",
+        "category": "ancillary",
+        "charged": "50.00",
+        "paid": "10.00",
+        "reason": "outside charge window"
+      },
+      {
+        "charge_id": "C10",
+        "lease_id": "R01",
+        "charge_date": "2025-05-03",
+        "category": "ancillary",
+        "charged": "35.00",
+        "paid": "25.00",
+        "reason": "lease outside signed cohort"
+      }
+    ],
+    "timelines": [
+      {
+        "app_id": "A04",
+        "turn_id": "T03",
+        "status": "tenant",
+        "lease_id": "L03",
+        "events": [
+          {
+            "event": "Completed showing",
+            "date": "2025-04-10",
+            "source_id": "S04"
+          },
+          {
+            "event": "Completed showing",
+            "date": "2025-04-12",
+            "source_id": "S05"
+          },
+          {
+            "event": "Application received",
+            "date": "2025-04-15",
+            "source_id": "A04"
+          },
+          {
+            "event": "Approval recorded",
+            "date": "2025-04-24",
+            "source_id": "A04"
+          },
+          {
+            "event": "Lease signed",
+            "date": "2025-04-28",
+            "source_id": "L03"
+          },
+          {
+            "event": "Conversion recorded",
+            "date": "2025-04-29",
+            "source_id": "A04"
+          }
+        ]
+      },
+      {
+        "app_id": "A06",
+        "turn_id": "T05",
+        "status": "tenant",
+        "lease_id": "",
+        "events": [
+          {
+            "event": "Completed showing",
+            "date": "2025-05-26",
+            "source_id": "S10"
+          },
+          {
+            "event": "Application received",
+            "date": "2025-05-27",
+            "source_id": "A06"
+          },
+          {
+            "event": "Approval recorded",
+            "date": "",
+            "source_id": "A06"
+          },
+          {
+            "event": "Lease signed",
+            "date": "",
+            "source_id": ""
+          },
+          {
+            "event": "Conversion recorded",
+            "date": "",
+            "source_id": "A06"
+          }
+        ]
+      }
+    ],
+    "windows": {
+      "mixed": {
+        "start": "2025-01-01",
+        "end": "2025-06-30",
+        "lease_ids": [
+          "L02",
+          "L03",
+          "L04",
+          "L06",
+          "L10",
+          "L11"
+        ],
+        "denominator": 6,
+        "n": 9,
+        "ratio": 1.5,
+        "visits_by_lease": {
+          "L02": 3,
+          "L03": 2,
+          "L04": 0,
+          "L06": 1,
+          "L10": 2,
+          "L11": 1
+        },
+        "included_ids": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09"
+        ],
+        "unmatched_ids": [
+          "S10",
+          "S11",
+          "S14",
+          "S15"
+        ],
+        "not_completed_ids": [
+          "S12",
+          "S13"
+        ],
+        "rows": [
+          {
+            "showing_id": "S01",
+            "app_id": "A03",
+            "turn_id": "T02",
+            "showing_date": "2025-03-25",
+            "status": "completed",
+            "matched_lease_id": "L02",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S02",
+            "app_id": "A03",
+            "turn_id": "T02",
+            "showing_date": "2025-03-30",
+            "status": "completed",
+            "matched_lease_id": "L02",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S03",
+            "app_id": "A03",
+            "turn_id": "T02",
+            "showing_date": "2025-04-01",
+            "status": "completed",
+            "matched_lease_id": "L02",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S04",
+            "app_id": "A04",
+            "turn_id": "T03",
+            "showing_date": "2025-04-10",
+            "status": "completed",
+            "matched_lease_id": "L03",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S05",
+            "app_id": "A04",
+            "turn_id": "T03",
+            "showing_date": "2025-04-12",
+            "status": "completed",
+            "matched_lease_id": "L03",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S06",
+            "app_id": "A07",
+            "turn_id": "T06",
+            "showing_date": "2025-06-11",
+            "status": "completed",
+            "matched_lease_id": "L06",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S07",
+            "app_id": "A10",
+            "turn_id": "T10",
+            "showing_date": "2025-03-14",
+            "status": "completed",
+            "matched_lease_id": "L10",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S08",
+            "app_id": "A10",
+            "turn_id": "T10",
+            "showing_date": "2025-05-02",
+            "status": "completed",
+            "matched_lease_id": "L10",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S09",
+            "app_id": "A11",
+            "turn_id": "T11",
+            "showing_date": "2025-05-06",
+            "status": "completed",
+            "matched_lease_id": "L11",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S10",
+            "app_id": "A06",
+            "turn_id": "T05",
+            "showing_date": "2025-05-26",
+            "status": "completed",
+            "matched_lease_id": "",
+            "reason": "no signed lease in cohort for application"
+          },
+          {
+            "showing_id": "S11",
+            "app_id": "",
+            "turn_id": "T07",
+            "showing_date": "2025-06-20",
+            "status": "completed",
+            "matched_lease_id": "",
+            "reason": "missing application ID"
+          },
+          {
+            "showing_id": "S12",
+            "app_id": "A07",
+            "turn_id": "T06",
+            "showing_date": "2025-06-06",
+            "status": "canceled",
+            "matched_lease_id": "L06",
+            "reason": "not completed"
+          },
+          {
+            "showing_id": "S13",
+            "app_id": "A08",
+            "turn_id": "T07",
+            "showing_date": "2025-06-21",
+            "status": "no_show",
+            "matched_lease_id": "",
+            "reason": "not completed"
+          },
+          {
+            "showing_id": "S14",
+            "app_id": "A01",
+            "turn_id": "T01",
+            "showing_date": "2025-01-07",
+            "status": "completed",
+            "matched_lease_id": "",
+            "reason": "no signed lease in cohort for application"
+          },
+          {
+            "showing_id": "S15",
+            "app_id": "A09",
+            "turn_id": "T08",
+            "showing_date": "2025-02-11",
+            "status": "completed",
+            "matched_lease_id": "",
+            "reason": "no signed lease in cohort for application"
+          }
+        ]
+      },
+      "aligned": {
+        "start": "2025-04-01",
+        "end": "2025-06-30",
+        "lease_ids": [
+          "L02",
+          "L03",
+          "L04",
+          "L06",
+          "L10",
+          "L11"
+        ],
+        "denominator": 6,
+        "n": 6,
+        "ratio": 1.0,
+        "visits_by_lease": {
+          "L02": 1,
+          "L03": 2,
+          "L04": 0,
+          "L06": 1,
+          "L10": 1,
+          "L11": 1
+        },
+        "included_ids": [
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S08",
+          "S09"
+        ],
+        "unmatched_ids": [
+          "S10",
+          "S11"
+        ],
+        "not_completed_ids": [
+          "S12",
+          "S13"
+        ],
+        "rows": [
+          {
+            "showing_id": "S03",
+            "app_id": "A03",
+            "turn_id": "T02",
+            "showing_date": "2025-04-01",
+            "status": "completed",
+            "matched_lease_id": "L02",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S04",
+            "app_id": "A04",
+            "turn_id": "T03",
+            "showing_date": "2025-04-10",
+            "status": "completed",
+            "matched_lease_id": "L03",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S05",
+            "app_id": "A04",
+            "turn_id": "T03",
+            "showing_date": "2025-04-12",
+            "status": "completed",
+            "matched_lease_id": "L03",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S06",
+            "app_id": "A07",
+            "turn_id": "T06",
+            "showing_date": "2025-06-11",
+            "status": "completed",
+            "matched_lease_id": "L06",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S08",
+            "app_id": "A10",
+            "turn_id": "T10",
+            "showing_date": "2025-05-02",
+            "status": "completed",
+            "matched_lease_id": "L10",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S09",
+            "app_id": "A11",
+            "turn_id": "T11",
+            "showing_date": "2025-05-06",
+            "status": "completed",
+            "matched_lease_id": "L11",
+            "reason": "included"
+          },
+          {
+            "showing_id": "S10",
+            "app_id": "A06",
+            "turn_id": "T05",
+            "showing_date": "2025-05-26",
+            "status": "completed",
+            "matched_lease_id": "",
+            "reason": "no signed lease in cohort for application"
+          },
+          {
+            "showing_id": "S11",
+            "app_id": "",
+            "turn_id": "T07",
+            "showing_date": "2025-06-20",
+            "status": "completed",
+            "matched_lease_id": "",
+            "reason": "missing application ID"
+          },
+          {
+            "showing_id": "S12",
+            "app_id": "A07",
+            "turn_id": "T06",
+            "showing_date": "2025-06-06",
+            "status": "canceled",
+            "matched_lease_id": "L06",
+            "reason": "not completed"
+          },
+          {
+            "showing_id": "S13",
+            "app_id": "A08",
+            "turn_id": "T07",
+            "showing_date": "2025-06-21",
+            "status": "no_show",
+            "matched_lease_id": "",
+            "reason": "not completed"
+          }
+        ]
+      }
     }
-  ]
+  }
 }
